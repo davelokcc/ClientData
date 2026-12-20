@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>學生訓練紀錄</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --text: #f5f5f7;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.12);
+      --glass: rgba(255, 255, 255, 0.055);
+      --glass-hover: rgba(255, 255, 255, 0.09);
+
+      /* 主題色 */
+      --purple-bg: linear-gradient(145deg, rgba(168, 85, 247, 0.22), rgba(88, 28, 135, 0.09));
+      --purple-bd: rgba(192, 132, 252, 0.36);
+      --purple-tx: #d8b4fe;
+
+      --blue-bg: linear-gradient(145deg, rgba(59, 130, 246, 0.22), rgba(30, 58, 138, 0.09));
+      --blue-bd: rgba(96, 165, 250, 0.36);
+      --blue-tx: #93c5fd;
+
+      --green-bg: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.09));
+      --green-bd: rgba(52, 211, 153, 0.36);
+      --green-tx: #6ee7b7;
+
+      --amber-bg: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(120, 53, 15, 0.10));
+      --amber-bd: rgba(251, 191, 36, 0.42);
+      --amber-tx: #fcd34d;
+
+      --danger: #ef4444;
+      --accent: #10b981;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: 108px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* 頂部固定導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(59, 130, 246, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6ee7b7;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      min-width: 0;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 主內容區 */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-pill-green {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+    }
+
+    .btn-pill-blue {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+    }
+
+    .btn-pill-neutral {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+    }
+
+    .btn-pill-amber {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fde68a;
+    }
+
+    /* 卡片與色塊 */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .card-purple {
+      background: var(--purple-bg);
+      border: 1px solid var(--purple-bd);
+    }
+
+    .card-blue {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+    }
+
+    .card-green {
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+    }
+
+    .card-amber {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+    }
+
+    /* 首頁分類卡片 */
+    .cat-card {
+      width: 100%;
+      text-align: left;
+      padding: 18px 16px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cat-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cat-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0;
+    }
+
+    .cat-desc {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      margin: 4px 0 0;
+    }
+
+    .cat-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    /* 首頁備份按鈕 */
+    .backup-bar {
+      margin-top: 22px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .backup-info {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* 列表卡片 (球隊/小組/學生) */
+    .row-card {
+      padding: 15px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-main {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 2px 0;
+    }
+
+    .row-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d1d5db;
+    }
+
+    .meta-chip-date {
+      color: #6ee7b7;
+    }
+
+    .goal-preview {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn-danger {
+      color: #fca5a5;
+    }
+
+    /* 目標輸入卡 */
+    .goal-card {
+      padding: 14px 16px;
+    }
+
+    .goal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .goal-label {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saved-indicator {
+      font-size: 11px;
+      color: #6ee7b7;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .saved-indicator.show {
+      opacity: 1;
+    }
+
+    .goal-textarea {
+      width: 100%;
+      min-height: 54px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #fff;
+    }
+
+    .goal-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* 訓練動作卡片 */
+    .log-card {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .log-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+    }
+
+    .log-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .stat-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+    }
+
+    .stat-weight {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fcd34d;
+    }
+
+    .log-notes {
+      margin: 9px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+
+    /* 歷次訓練摺疊列表 */
+    .date-accordion {
+      overflow: hidden;
+    }
+
+    .date-toggle {
+      width: 100%;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .date-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .date-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .date-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .date-toolbar {
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+    }
+
+    .date-toolbar .btn-pill {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    /* 底部浮動按鈕 */
+    .fab-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      padding: 0 16px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .fab-inner {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: #10b981;
+      color: #03150e;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.36);
+    }
+
+    /* 空狀態 */
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.80);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #111113;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 26px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 24px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      color: #fff;
+      outline: none;
+    }
+
+    .form-select option {
+      background: #111113;
+      color: #fff;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #34d399;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-submit {
+      flex: 2;
+      padding: 14px;
+      border-radius: 14px;
+      background: #10b981;
+      color: #03150e;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .date-hint {
+      margin: 6px 0 0 2px;
+      font-size: 11px;
+      color: #6ee7b7;
+    }
+
+    /* 兩步式快速選擇動作區塊 */
+    .quick-ex-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 12px;
+    }
+
+    .quick-step-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #9ca3af;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-ex-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .quick-ex-tab {
+      position: relative;
+      padding: 12px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      color: #d1d5db;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    }
+
+    .quick-ex-tab-sub {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+
+    .quick-ex-tab-check {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: currentColor;
+    }
+
+    .quick-ex-tab-check::after {
+      content: '✓';
+      color: #050507;
+    }
+
+    .quick-ex-tab.active .quick-ex-tab-check {
+      display: flex;
+    }
+
+    .quick-ex-tab.tab-dumbbell.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.88);
+      color: #7dd3fc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.24);
+    }
+
+    .quick-ex-tab.tab-barbell.active {
+      background: rgba(192, 132, 252, 0.18);
+      border-color: rgba(192, 132, 252, 0.88);
+      color: #d8b4fe;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.24);
+    }
+
+    .quick-ex-tab.tab-plyo.active {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.88);
+      color: #fcd34d;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.24);
+    }
+
+    .quick-ex-tab.tab-other.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.88);
+      color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.24);
+    }
+
+    .quick-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 12px 0;
+    }
+
+    .quick-step2-prompt {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .quick-step2-reset {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1d5db;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .quick-step2-panel {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .quick-step2-panel.theme-dumbbell {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .quick-step2-panel.theme-barbell {
+      border-color: rgba(192, 132, 252, 0.42);
+      background: rgba(192, 132, 252, 0.07);
+    }
+
+    .quick-step2-panel.theme-plyo {
+      border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.07);
+    }
+
+    .quick-step2-panel.theme-other {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .quick-ex-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 180px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 1px 2px 0;
+    }
+
+    .quick-ex-chip {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f3f4f6;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: left;
+    }
+
+    .quick-ex-chip.selected {
+      background: rgba(245, 158, 11, 0.26);
+      border-color: rgba(251, 191, 36, 0.72);
+      color: #fde68a;
+    }
+
+    .theme-dumbbell .quick-ex-chip.selected {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(56, 189, 248, 0.78);
+      color: #bae6fd;
+    }
+
+    .theme-barbell .quick-ex-chip.selected {
+      background: rgba(192, 132, 252, 0.26);
+      border-color: rgba(192, 132, 252, 0.78);
+      color: #e9d5ff;
+    }
+
+    .theme-other .quick-ex-chip.selected {
+      background: rgba(16, 185, 129, 0.26);
+      border-color: rgba(52, 211, 153, 0.78);
+      color: #a7f3d0;
+    }
+
+    /* Backup Modal buttons */
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .backup-btn {
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Confirm modal 置中 */
+    .confirm-backdrop {
+      align-items: center !important;
+      padding: 20px !important;
+      z-index: 70;
+    }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 340px;
+      background: #151518;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .confirm-box h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .confirm-box p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 90;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: #ef4444;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部固定導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div id="topbarLeft" class="nav-left"></div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="container">
+    <!-- 1. 首頁：三大分類 -->
+    <section id="viewHome">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">教練專屬</div>
+          <h2 class="section-title">選擇學生分類</h2>
+        </div>
+      </div>
+
+      <div id="homeCategories" class="stack"></div>
+
+      <!-- 備份與還原入口 -->
+      <div class="card backup-bar">
+        <div class="backup-info">
+          <div style="font-weight:700;color:#e5e7eb;margin-bottom:2px;">資料自動儲存於本機</div>
+          <div>建議定期匯出 JSON 備份以防遺失</div>
+        </div>
+        <button type="button" class="btn-pill btn-pill-neutral" data-action="open-backup">備份 / 還原</button>
+      </div>
+    </section>
+
+    <!-- 2. 球隊 / 小組名單層 -->
+    <section id="viewSubGroups" class="hidden">
+      <div class="section-head">
+        <div>
+          <div id="subGroupKicker" class="section-kicker"></div>
+          <h2 id="subGroupTitle" class="section-title"></h2>
+        </div>
+        <button type="button" id="btnAddSubGroup" class="btn-pill btn-pill-blue" data-action="open-add-subgroup">+ 新增</button>
+      </div>
+      <div id="subGroupList" class="stack"></div>
+    </section>
+
+    <!-- 3. 學生名單層 -->
+    <section id="viewStudents" class="hidden">
+      <div class="section-head">
+        <div>
+          <div id="studentListKicker" class="section-kicker"></div>
+          <h2 id="studentListTitle" class="section-title">學生名單</h2>
+        </div>
+        <button type="button" class="btn-pill btn-pill-green" data-action="open-add-student">+ 新增學生</button>
+      </div>
+      <div id="studentList" class="stack"></div>
+    </section>
+
+    <!-- 4. 學生個人頁 -->
+    <section id="viewProfile" class="hidden">
+      <div class="section-head" style="align-items:center;">
+        <div style="min-width:0;">
+          <div id="profileCategoryChip" class="badge" style="margin-bottom:6px;"></div>
+          <h2 id="profileName" class="section-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></h2>
+        </div>
+        <button type="button" class="btn-pill btn-pill-neutral" data-action="open-edit-current-student">編輯學生</button>
+      </div>
+
+      <!-- 大目標 & 近期目標 -->
+      <div class="stack" style="margin-bottom:16px;">
+        <div class="card card-purple goal-card">
+          <div class="goal-head">
+            <span class="goal-label" style="color:var(--purple-tx);">大目標 (Long-term Goal)</span>
+            <span id="bigGoalSaved" class="saved-indicator">已儲存 ✓</span>
+          </div>
+          <textarea id="bigGoalInput" class="goal-textarea" rows="2" placeholder="輸入學生嘅大目標（自動儲存）..."></textarea>
+        </div>
+
+        <div class="card card-blue goal-card">
+          <div class="goal-head">
+            <span class="goal-label" style="color:var(--blue-tx);">近期目標 (Short-term Goal)</span>
+            <span id="shortGoalSaved" class="saved-indicator">已儲存 ✓</span>
+          </div>
+          <textarea id="shortGoalInput" class="goal-textarea" rows="2" placeholder="輸入近期目標（自動儲存）..."></textarea>
+        </div>
+      </div>
+
+      <!-- 對上一次訓練（琥珀色突出顯示） -->
+      <div id="latestWorkoutBox" style="margin-bottom:18px;"></div>
+
+      <!-- 歷次訓練日期（預設摺疊） -->
+      <div class="section-head" style="margin-bottom:10px;">
+        <h3 style="margin:0;font-size:16px;font-weight:700;">歷次訓練日期</h3>
+        <span id="historyCount" class="badge">0 日</span>
+      </div>
+      <div id="historyList" class="stack"></div>
+    </section>
+  </main>
+
+  <!-- 底部浮動「+ 新增訓練動作」按鈕（僅學生個人頁顯示） -->
+  <div id="fabWrap" class="fab-wrap hidden">
+    <div class="fab-inner">
+      <button type="button" class="fab-btn" data-action="open-add-log">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>+ 新增訓練動作</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: 備份 / 還原 JSON -->
+  <div id="modalBackup" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">資料備份與還原</h3>
+        <button type="button" class="icon-btn" data-action="close-modal" data-target="modalBackup">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.5;">
+        所有學生資料、目標與訓練紀錄都會自動儲存在此裝置（<code>FitnessCoachTracker_v4</code>）。你可以匯出 JSON 備份，或從舊備份檔案還原。
+      </p>
+      <div class="backup-grid">
+        <button type="button" class="backup-btn" data-action="export-json">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>匯出 JSON</span>
+        </button>
+        <label class="backup-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span>匯入 JSON</span>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden">
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-action="close-modal" data-target="modalBackup">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 新增 / 改名 球隊或小組 -->
+  <div id="modalSubGroup" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalSubGroupTitle" class="modal-title">新增球隊</h3>
+        <button type="button" class="icon-btn" data-action="close-modal" data-target="modalSubGroup">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="formSubGroup">
+        <input type="hidden" id="sgEditId">
+        <div class="form-group">
+          <label id="sgNameLabel" class="form-label" for="sgNameInput">名稱</label>
+          <input id="sgNameInput" class="form-input" type="text" required placeholder="例如：男子排球 A 隊">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-action="close-modal" data-target="modalSubGroup">取消</button>
+          <button type="submit" class="btn-submit">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: 新增 / 編輯 學生 -->
+  <div id="modalStudent" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalStudentTitle" class="modal-title">新增學生</h3>
+        <button type="button" class="icon-btn" data-action="close-modal" data-target="modalStudent">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="formStudent">
+        <input type="hidden" id="stuEditId">
+        <div class="form-group">
+          <label class="form-label" for="stuCategorySelect">所屬分類</label>
+          <select id="stuCategorySelect" class="form-select">
+            <option value="PT學生">PT學生</option>
+            <option value="球隊學生">球隊學生</option>
+            <option value="小組學生">小組學生</option>
+          </select>
+        </div>
+        <div id="stuSubGroupWrap" class="form-group hidden">
+          <label id="stuSubGroupLabel" class="form-label" for="stuSubGroupSelect">所屬球隊 / 小組</label>
+          <select id="stuSubGroupSelect" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stuNameInput">學生姓名 / 稱呼</label>
+          <input id="stuNameInput" class="form-input" type="text" required placeholder="例如：阿明 (Jason)">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-action="close-modal" data-target="modalStudent">取消</button>
+          <button type="submit" class="btn-submit">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: 新增 / 編輯 訓練動作 -->
+  <div id="modalLog" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalLogTitle" class="modal-title">新增訓練動作</h3>
+        <button type="button" class="icon-btn" data-action="close-modal" data-target="modalLog">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="formLog">
+        <input type="hidden" id="logEditId">
+        <div class="form-group">
+          <label class="form-label" for="logDateInput">訓練日期</label>
+          <input id="logDateInput" class="form-input" type="date" required>
+          <p id="logDateHint" class="date-hint"></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="logExerciseInput">動作名稱</label>
+          <div class="quick-ex-box">
+            <div class="quick-step-label">
+              <span>步驟 1：選擇器材 / 類型</span>
+            </div>
+            <div class="quick-ex-tabs" id="quickExTabs">
+              <button type="button" class="quick-ex-tab tab-dumbbell" data-action="switch-ex-tab" data-tab="dumbbell">
+                <span class="quick-ex-tab-check"></span>
+                <span>Dumbbell</span>
+                <span class="quick-ex-tab-sub">啞鈴</span>
+              </button>
+              <button type="button" class="quick-ex-tab tab-barbell" data-action="switch-ex-tab" data-tab="barbell">
+                <span class="quick-ex-tab-check"></span>
+                <span>Barbell</span>
+                <span class="quick-ex-tab-sub">槓鈴</span>
+              </button>
+              <button type="button" class="quick-ex-tab tab-plyo" data-action="switch-ex-tab" data-tab="plyo">
+                <span class="quick-ex-tab-check"></span>
+                <span>爆發力 / 跳躍</span>
+                <span class="quick-ex-tab-sub">Plyometrics</span>
+              </button>
+              <button type="button" class="quick-ex-tab tab-other" data-action="switch-ex-tab" data-tab="other">
+                <span class="quick-ex-tab-check"></span>
+                <span>其他</span>
+                <span class="quick-ex-tab-sub">Other</span>
+              </button>
+            </div>
+            <div id="quickStep2Prompt" class="quick-step2-prompt">請先於上方選擇分類</div>
+            <div id="quickStep2Wrap" class="hidden">
+              <div class="quick-divider"></div>
+              <div class="quick-step-label">
+                <span id="quickStep2Title">步驟 2：選擇動作</span>
+                <button type="button" class="quick-step2-reset" data-action="reset-ex-tab">收起 / 重選</button>
+              </div>
+              <div id="quickStep2Panel" class="quick-step2-panel">
+                <div class="quick-ex-chips" id="quickExChips"></div>
+              </div>
+            </div>
+          </div>
+          <input id="logExerciseInput" class="form-input" type="text" required placeholder="例如：槓鈴深蹲 / 啞鈴臥推（亦可手動輸入）">
+        </div>
+
+        <div class="form-group grid-3">
+          <div>
+            <label class="form-label" for="logWeightInput">重量 / 強度</label>
+            <input id="logWeightInput" class="form-input" type="text" placeholder="60kg">
+          </div>
+          <div>
+            <label class="form-label" for="logSetsInput">組數</label>
+            <input id="logSetsInput" class="form-input" type="number" min="1" required placeholder="4">
+          </div>
+          <div>
+            <label class="form-label" for="logRepsInput">下數</label>
+            <input id="logRepsInput" class="form-input" type="text" required placeholder="8-10">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="logNotesInput">備注</label>
+          <textarea id="logNotesInput" class="form-textarea" placeholder="發力感受、姿勢提醒、下次加重建議..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-action="close-modal" data-target="modalLog">取消</button>
+          <button type="submit" class="btn-submit">儲存動作</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: 確認刪除 -->
+  <div id="modalConfirm" class="modal-backdrop confirm-backdrop hidden">
+    <div class="confirm-box">
+      <h3 id="confirmTitle">確定刪除？</h3>
+      <p id="confirmMessage">刪除後無法復原。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-action="close-modal" data-target="modalConfirm">取消</button>
+        <button type="button" id="btnConfirmOk" class="btn-danger">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast">已儲存</div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      var STORAGE_KEY = 'FitnessCoachTracker_v4';
+
+      // 兩步式快速選擇動作資料庫
+      var QUICK_EX_META = {
+        dumbbell: { label: 'Dumbbell (啞鈴)', themeClass: 'theme-dumbbell' },
+        barbell: { label: 'Barbell (槓鈴)', themeClass: 'theme-barbell' },
+        plyo: { label: '爆發力 / 跳躍 (Plyometrics)', themeClass: 'theme-plyo' },
+        other: { label: '其他 (Other)', themeClass: 'theme-other' }
+      };
+
+      var QUICK_EXERCISES = {
+        dumbbell: [
+          'DB Goblet Squat (啞鈴高腳杯深蹲)',
+          'DB Romanian Deadlift (啞鈴羅馬尼亞硬舉)',
+          'DB Bulgarian Split Squat (啞鈴保加利亞分腿蹲)',
+          'DB Bench Press (啞鈴臥推)',
+          'DB Incline Press (啞鈴上斜臥推)',
+          'DB Shoulder Press (啞鈴肩推)',
+          'DB One-Arm Row (單臂啞鈴划船)',
+          'DB Walking Lunge (啞鈴弓步走)',
+          'DB Bicep Curl (啞鈴二頭彎舉)',
+          'DB Lateral Raise (啞鈴側平舉)'
+        ],
+        barbell: [
+          'BB Back Squat (槓鈴後蹲)',
+          'BB Front Squat (槓鈴前蹲)',
+          'BB Deadlift (槓鈴硬舉)',
+          'BB Romanian Deadlift (槓鈴羅馬尼亞硬舉)',
+          'BB Bench Press (槓鈴臥推)',
+          'BB Overhead Press (槓鈴過頭推)',
+          'BB Bent-Over Row (槓鈴俯身划船)',
+          'BB Hip Thrust (槓鈴臀推)',
+          'BB Split Squat (槓鈴分腿蹲)'
+        ],
+        plyo: [
+          'Box Jump (跳箱)',
+          'Depth Jump (落跳)',
+          'Broad Jump (立定跳遠)',
+          'Countermovement Jump / CMJ (反向跳)',
+          'Squat Jump (深蹲跳)',
+          'Tuck Jump (收膝跳)',
+          'Single-Leg Hop (單腳跳)',
+          'Skater Jump (滑冰跳)',
+          'Pogo Jump (連續小跳)',
+          'Split Squat Jump (分腿跳)',
+          'Approach Jump (排球助跑起跳)',
+          'Block Jump (排球攔網跳)'
+        ],
+        other: [
+          'Cable Face Pull (纜索面拉)',
+          'Lat Pulldown (高位下拉)',
+          'Seated Cable Row (坐姿划船)',
+          'Leg Press (腿推機)',
+          'Hamstring Curl (腿後勾)',
+          'Plank (平板支撐)',
+          'Hanging Leg Raise (懸垂舉腿)',
+          'Ab Wheel Rollout (健腹輪)',
+          'Band Pull-Apart (彈力帶後拉)',
+          'Push-Up (掌上壓)',
+          'Pull-Up (引體向上)'
+        ]
+      };
+
+      var activeExTab = null;
+
+      // 三大分類定義
+      var CATEGORIES = [
+        {
+          id: 'PT學生',
+          title: 'PT學生',
+          desc: '一對一私人訓練紀錄',
+          cardClass: 'card-purple',
+          iconColor: '#d8b4fe',
+          hasSubGroups: false,
+          icon: '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>'
+        },
+        {
+          id: '球隊學生',
+          title: '球隊學生',
+          desc: '按球隊名稱分類管理',
+          cardClass: 'card-blue',
+          iconColor: '#93c5fd',
+          hasSubGroups: true,
+          subLabel: '球隊',
+          icon: '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
+        },
+        {
+          id: '小組學生',
+          title: '小組學生',
+          desc: '按小組名稱分類管理',
+          cardClass: 'card-green',
+          iconColor: '#6ee7b7',
+          hasSubGroups: true,
+          subLabel: '小組',
+          icon: '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
+        }
+      ];
+
+      // 狀態
+      var appData = { subGroups: [], students: [] };
+      var state = {
+        view: 'home', // 'home' | 'subgroups' | 'students' | 'profile'
+        category: null,
+        subGroupId: null,
+        studentId: null,
+        expandedDates: new Set()
+      };
+      var confirmAction = null;
+      var toastTimer = null;
+      var saveGoalTimers = { big: null, short: null };
+
+      // 基礎 Modal 與 Toast 工具（修復之前遺漏的函式）
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function showToast(message, isError) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.toggle('error', !!isError);
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      function askConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmAction = onOk;
+        openModal('modalConfirm');
+      }
+
+      // 日期工具（嚴格 DD-MM-YYYY 顯示）
+      function getTodayISO() {
+        var d = new Date();
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function getDaysAgoISO(days) {
+        var d = new Date();
+        d.setDate(d.getDate() - days);
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function formatDDMMYYYY(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return '未有紀錄';
+        var parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '-' + parts[1] + '-' + parts[0];
+      }
+
+      function escapeHtml(value) {
+        var div = document.createElement('div');
+        div.textContent = value == null ? '' : String(value);
+        return div.innerHTML;
+      }
+
+      function getCategoryMeta(id) {
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          if (CATEGORIES[i].id === id) return CATEGORIES[i];
+        }
+        return CATEGORIES[0];
+      }
+
+      function getSubGroup(id) {
+        if (!id) return null;
+        return appData.subGroups.find(function (g) { return g.id === id; }) || null;
+      }
+
+      function getStudent(id) {
+        if (!id) return null;
+        return appData.students.find(function (s) { return s.id === id; }) || null;
+      }
+
+      function getSortedDates(student) {
+        var logs = Array.isArray(student.logs) ? student.logs : [];
+        var unique = {};
+        logs.forEach(function (l) {
+          if (l && l.date) unique[l.date] = true;
+        });
+        return Object.keys(unique).sort(function (a, b) {
+          return b.localeCompare(a);
+        });
+      }
+
+      // 空白初始資料（無內建示範學生）
+      function createDemoData() {
+        return {
+          subGroups: [],
+          students: []
+        };
+      }
+
+      // localStorage 讀寫（加 try/catch）
+      function normalizeData(data) {
+        if (!data || typeof data !== 'object') return createDemoData();
+        var subGroups = Array.isArray(data.subGroups) ? data.subGroups : [];
+        var students = Array.isArray(data.students) ? data.students : [];
+        students.forEach(function (s) {
+          if (!Array.isArray(s.logs)) s.logs = [];
+          if (typeof s.bigGoal !== 'string') s.bigGoal = '';
+          if (typeof s.shortGoal !== 'string') s.shortGoal = '';
+        });
+        return { subGroups: subGroups, students: students };
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            appData = createDemoData();
+            saveData();
+            return;
+          }
+          appData = normalizeData(JSON.parse(raw));
+        } catch (err) {
+          appData = createDemoData();
+          saveData();
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (err) {
+          showToast('儲存失敗，瀏覽器空間可能已滿', true);
+        }
+      }
+
+      // 渲染兩步式快速選擇動作
+      function renderQuickExercises(selectedName) {
+        var tabs = document.querySelectorAll('#quickExTabs .quick-ex-tab');
+        tabs.forEach(function (t) {
+          t.classList.toggle('active', activeExTab !== null && t.getAttribute('data-tab') === activeExTab);
+        });
+
+        var promptEl = document.getElementById('quickStep2Prompt');
+        var wrapEl = document.getElementById('quickStep2Wrap');
+        var titleEl = document.getElementById('quickStep2Title');
+        var panelEl = document.getElementById('quickStep2Panel');
+        var box = document.getElementById('quickExChips');
+
+        if (!activeExTab || !QUICK_EXERCISES[activeExTab]) {
+          promptEl.classList.remove('hidden');
+          wrapEl.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+
+        var meta = QUICK_EX_META[activeExTab];
+        promptEl.classList.add('hidden');
+        wrapEl.classList.remove('hidden');
+        titleEl.textContent = '步驟 2：選擇 ' + meta.label + ' 動作';
+        panelEl.className = 'quick-step2-panel ' + meta.themeClass;
+
+        var list = QUICK_EXERCISES[activeExTab] || [];
+        var currentVal = selectedName !== undefined ? selectedName : (document.getElementById('logExerciseInput').value || '');
+        box.innerHTML = list.map(function (name) {
+          var cls = 'quick-ex-chip' + (currentVal === name ? ' selected' : '');
+          return '<button type="button" class="' + cls + '" data-action="pick-quick-ex" data-name="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
+        }).join('');
+      }
+
+      // 導航函式
+      function navigate(view, category, subGroupId, studentId) {
+        state.view = view;
+        if (category !== undefined) state.category = category;
+        if (subGroupId !== undefined) state.subGroupId = subGroupId;
+        if (studentId !== undefined) state.studentId = studentId;
+        if (view === 'profile') {
+          state.expandedDates = new Set(); // 歷次訓練預設全部摺疊
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // 頂部導覽與麵包屑
+      function renderTopbar() {
+        var left = document.getElementById('topbarLeft');
+        var html = '';
+
+        if (state.view === 'home') {
+          html =
+            '<div class="brand-icon">' +
+              '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h2m14 0h2M7 12h10M7 8v8M17 8v8M5 10v4M19 10v4"/></svg>' +
+            '</div>' +
+            '<div class="title-group">' +
+              '<h1 class="page-title">學生訓練紀錄</h1>' +
+              '<div class="breadcrumb">首頁</div>' +
+            '</div>';
+        } else {
+          var backLabel = '返回';
+          var title = '';
+          var crumb = '';
+
+          if (state.view === 'subgroups') {
+            var m = getCategoryMeta(state.category);
+            backLabel = '首頁';
+            title = m.subLabel + '名單';
+            crumb = '首頁 / ' + m.title;
+          } else if (state.view === 'students') {
+            var m2 = getCategoryMeta(state.category);
+            if (m2.hasSubGroups && state.subGroupId) {
+              var sg = getSubGroup(state.subGroupId);
+              backLabel = m2.subLabel;
+              title = sg ? sg.name : '學生名單';
+              crumb = '首頁 / ' + m2.title + ' / ' + (sg ? sg.name : '');
+            } else {
+              backLabel = '首頁';
+              title = m2.title;
+              crumb = '首頁 / ' + m2.title;
+            }
+          } else if (state.view === 'profile') {
+            var stu = getStudent(state.studentId);
+            backLabel = '名單';
+            title = stu ? stu.name : '學生個人頁';
+            if (stu) {
+              var m3 = getCategoryMeta(stu.category);
+              var sg3 = getSubGroup(stu.subGroupId);
+              crumb = '首頁 / ' + m3.title + (sg3 ? ' / ' + sg3.name : '') + ' / ' + stu.name;
+            }
+          }
+
+          html =
+            '<button type="button" class="btn-back" data-action="go-back">' +
+              '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>' +
+              '<span>' + escapeHtml(backLabel) + '</span>' +
+            '</button>' +
+            '<div class="title-group">' +
+              '<h1 class="page-title">' + escapeHtml(title) + '</h1>' +
+              '<div class="breadcrumb">' + escapeHtml(crumb) + '</div>' +
+            '</div>';
+        }
+
+        left.innerHTML = html;
+      }
+
+      // 主渲染
+      function render() {
+        renderTopbar();
+        document.getElementById('viewHome').classList.toggle('hidden', state.view !== 'home');
+        document.getElementById('viewSubGroups').classList.toggle('hidden', state.view !== 'subgroups');
+        document.getElementById('viewStudents').classList.toggle('hidden', state.view !== 'students');
+        document.getElementById('viewProfile').classList.toggle('hidden', state.view !== 'profile');
+        document.getElementById('fabWrap').classList.toggle('hidden', state.view !== 'profile');
+
+        if (state.view === 'home') renderHome();
+        else if (state.view === 'subgroups') renderSubGroups();
+        else if (state.view === 'students') renderStudents();
+        else if (state.view === 'profile') renderProfile();
+      }
+
+      // 1. 首頁
+      function renderHome() {
+        var box = document.getElementById('homeCategories');
+        var html = '';
+
+        CATEGORIES.forEach(function (cat) {
+          var stuCount = appData.students.filter(function (s) { return s.category === cat.id; }).length;
+          var badgeText = stuCount + ' 人';
+          if (cat.hasSubGroups) {
+            var sgCount = appData.subGroups.filter(function (g) { return g.category === cat.id; }).length;
+            badgeText = sgCount + ' ' + cat.subLabel + ' · ' + stuCount + ' 人';
+          }
+
+          html +=
+            '<button type="button" class="cat-card ' + cat.cardClass + '" data-action="open-category" data-category="' + escapeHtml(cat.id) + '">' +
+              '<div class="cat-left">' +
+                '<div class="cat-icon" style="color:' + cat.iconColor + ';">' + cat.icon + '</div>' +
+                '<div>' +
+                  '<h3 class="cat-name">' + escapeHtml(cat.title) + '</h3>' +
+                  '<p class="cat-desc">' + escapeHtml(cat.desc) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cat-right">' +
+                '<span class="badge">' + escapeHtml(badgeText) + '</span>' +
+                '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="opacity:0.8;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>' +
+              '</div>' +
+            '</button>';
+        });
+
+        box.innerHTML = html;
+      }
+
+      // 2. 球隊 / 小組名單層
+      function renderSubGroups() {
+        var meta = getCategoryMeta(state.category);
+        var groups = appData.subGroups.filter(function (g) { return g.category === state.category; });
+
+        document.getElementById('subGroupKicker').textContent = meta.title;
+        document.getElementById('subGroupTitle').textContent = meta.subLabel + '名單（' + groups.length + '）';
+        var addBtn = document.getElementById('btnAddSubGroup');
+        addBtn.textContent = '+ 新增' + meta.subLabel;
+        addBtn.className = 'btn-pill ' + (meta.id === '球隊學生' ? 'btn-pill-blue' : 'btn-pill-green');
+
+        var list = document.getElementById('subGroupList');
+        if (groups.length === 0) {
+          list.innerHTML = '<div class="card empty-state">暫時未有任何' + escapeHtml(meta.subLabel) + '，撳右上角「+ 新增' + escapeHtml(meta.subLabel) + '」開始。</div>';
+          return;
+        }
+
+        var html = '';
+        groups.forEach(function (g) {
+          var members = appData.students.filter(function (s) { return s.subGroupId === g.id; });
+          var allDates = [];
+          members.forEach(function (s) {
+            (s.logs || []).forEach(function (l) {
+              if (l && l.date) allDates.push(l.date);
+            });
+          });
+          allDates.sort(function (a, b) { return b.localeCompare(a); });
+          var latest = allDates.length ? formatDDMMYYYY(allDates[0]) : '未有紀錄';
+
+          html +=
+            '<div class="card ' + meta.cardClass + ' row-card">' +
+              '<button type="button" class="row-main" data-action="open-subgroup" data-id="' + escapeHtml(g.id) + '">' +
+                '<div class="row-title">' + escapeHtml(g.name) + '</div>' +
+                '<div class="meta-row">' +
+                  '<span class="meta-chip">' + members.length + ' 人</span>' +
+                  '<span class="meta-chip meta-chip-date">最近：' + escapeHtml(latest) + '</span>' +
+                '</div>' +
+              '</button>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="icon-btn" title="改名" data-action="open-edit-subgroup" data-id="' + escapeHtml(g.id) + '">' +
+                  '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536 9 15l.464-3.536z"/></svg>' +
+                '</button>' +
+                '<button type="button" class="icon-btn icon-btn-danger" title="刪除" data-action="delete-subgroup" data-id="' + escapeHtml(g.id) + '">' +
+                  '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>';
+        });
+
+        list.innerHTML = html;
+      }
+
+      // 3. 學生名單層
+      function renderStudents() {
+        var meta = getCategoryMeta(state.category);
+        var students;
+        var kicker = meta.title;
+
+        if (meta.hasSubGroups && state.subGroupId) {
+          var sg = getSubGroup(state.subGroupId);
+          kicker = meta.title + (sg ? ' · ' + sg.name : '');
+          students = appData.students.filter(function (s) {
+            return s.category === state.category && s.subGroupId === state.subGroupId;
+          });
+        } else {
+          students = appData.students.filter(function (s) {
+            return s.category === state.category;
+          });
+        }
+
+        document.getElementById('studentListKicker').textContent = kicker;
+        document.getElementById('studentListTitle').textContent = '學生名單（' + students.length + ' 人）';
+
+        var list = document.getElementById('studentList');
+        if (students.length === 0) {
+          list.innerHTML = '<div class="card empty-state">暫時未有學生，撳右上角「+ 新增學生」加入第一位學生。</div>';
+          return;
+        }
+
+        var html = '';
+        students.forEach(function (stu) {
+          var dates = getSortedDates(stu);
+          var latest = dates.length ? formatDDMMYYYY(dates[0]) : '未有紀錄';
+          var goalPreview = stu.bigGoal ? stu.bigGoal : '未設定大目標';
+
+          html +=
+            '<div class="card row-card">' +
+              '<button type="button" class="row-main" data-action="open-student" data-id="' + escapeHtml(stu.id) + '">' +
+                '<div class="row-title">' + escapeHtml(stu.name) + '</div>' +
+                '<div class="meta-row">' +
+                  '<span class="meta-chip meta-chip-date">最近：' + escapeHtml(latest) + '</span>' +
+                  '<span class="meta-chip">' + dates.length + ' 日紀錄</span>' +
+                '</div>' +
+                '<p class="goal-preview">大目標：' + escapeHtml(goalPreview) + '</p>' +
+              '</button>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="icon-btn" title="編輯" data-action="open-edit-student" data-id="' + escapeHtml(stu.id) + '">' +
+                  '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536 9 15l.464-3.536z"/></svg>' +
+                '</button>' +
+                '<button type="button" class="icon-btn icon-btn-danger" title="刪除" data-action="delete-student" data-id="' + escapeHtml(stu.id) + '">' +
+                  '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>';
+        });
+
+        list.innerHTML = html;
+      }
+
+      // 動作卡片 HTML
+      function buildLogCardHtml(log) {
+        var weightHtml = log.weight ? '<span class="stat-pill stat-weight">' + escapeHtml(log.weight) + '</span>' : '';
+        var notesHtml = log.notes ? '<p class="log-notes">備注：' + escapeHtml(log.notes) + '</p>' : '';
+
+        return (
+          '<div class="log-card">' +
+            '<div class="log-top">' +
+              '<h4 class="log-name">' + escapeHtml(log.exercise) + '</h4>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="icon-btn" style="width:32px;height:32px;border-radius:10px;" title="編輯動作" data-action="open-edit-log" data-id="' + escapeHtml(log.id) + '">' +
+                  '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536 9 15l.464-3.536z"/></svg>' +
+                '</button>' +
+                '<button type="button" class="icon-btn icon-btn-danger" style="width:32px;height:32px;border-radius:10px;" title="刪除動作" data-action="delete-log" data-id="' + escapeHtml(log.id) + '">' +
+                  '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="log-stats">' +
+              weightHtml +
+              '<span class="stat-pill">' + escapeHtml(log.sets) + ' 組</span>' +
+              '<span class="stat-pill">' + escapeHtml(log.reps) + ' 下</span>' +
+            '</div>' +
+            notesHtml +
+          '</div>'
+        );
+      }
+
+      // 4. 學生個人頁
+      function renderProfile() {
+        var stu = getStudent(state.studentId);
+        if (!stu) {
+          navigate('home', null, null, null);
+          return;
+        }
+
+        var sg = getSubGroup(stu.subGroupId);
+        document.getElementById('profileCategoryChip').textContent = stu.category + (sg ? ' · ' + sg.name : '');
+        document.getElementById('profileName').textContent = stu.name;
+        document.getElementById('bigGoalInput').value = stu.bigGoal || '';
+        document.getElementById('shortGoalInput').value = stu.shortGoal || '';
+
+        var dates = getSortedDates(stu);
+
+        // 對上一次訓練卡片（琥珀色突出顯示）
+        var latestBox = document.getElementById('latestWorkoutBox');
+        if (dates.length === 0) {
+          latestBox.innerHTML =
+            '<div class="card card-amber" style="padding:18px;text-align:center;">' +
+              '<div style="font-size:13px;font-weight:700;color:var(--amber-tx);margin-bottom:4px;">對上一次訓練</div>' +
+              '<div style="font-size:13px;color:rgba(255,255,255,0.72);">未有任何訓練紀錄，撳下面綠色掣新增第一堂課表！</div>' +
+            '</div>';
+        } else {
+          var latestDate = dates[0];
+          var latestLogs = stu.logs.filter(function (l) { return l.date === latestDate; });
+          var latestCards = latestLogs.map(buildLogCardHtml).join('');
+
+          latestBox.innerHTML =
+            '<div class="card card-amber" style="padding:16px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">' +
+                '<div>' +
+                  '<div style="font-size:11px;font-weight:700;color:var(--amber-tx);margin-bottom:2px;">對上一次訓練</div>' +
+                  '<div style="font-size:18px;font-weight:800;color:#fff;">' + escapeHtml(formatDDMMYYYY(latestDate)) + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-pill btn-pill-amber" data-action="copy-date" data-date="' + escapeHtml(latestDate) + '">複製課表 (WhatsApp)</button>' +
+              '</div>' +
+              '<div class="stack" style="gap:9px;">' + latestCards + '</div>' +
+            '</div>';
+        }
+
+        // 歷次訓練日期列表（預設全部摺疊）
+        document.getElementById('historyCount').textContent = dates.length + ' 日';
+        var historyList = document.getElementById('historyList');
+        if (dates.length === 0) {
+          historyList.innerHTML = '<div class="card empty-state">暫時未有歷次訓練紀錄</div>';
+          return;
+        }
+
+        var hHtml = '';
+        dates.forEach(function (d) {
+          var dayLogs = stu.logs.filter(function (l) { return l.date === d; });
+          var isOpen = state.expandedDates.has(d);
+
+          hHtml +=
+            '<div class="card date-accordion">' +
+              '<button type="button" class="date-toggle" data-action="toggle-date" data-date="' + escapeHtml(d) + '">' +
+                '<div class="date-toggle-left">' +
+                  '<span class="date-text">' + escapeHtml(formatDDMMYYYY(d)) + '</span>' +
+                  '<span class="badge">' + dayLogs.length + ' 個動作</span>' +
+                '</div>' +
+                '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="transform:' + (isOpen ? 'rotate(180deg)' : 'rotate(0deg)') + ';transition:transform 0.2s;"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>' +
+              '</button>';
+
+          if (isOpen) {
+            hHtml +=
+              '<div class="date-body">' +
+                '<div class="date-toolbar">' +
+                  '<button type="button" class="btn-pill btn-pill-neutral" data-action="copy-date" data-date="' + escapeHtml(d) + '">複製課表 (WhatsApp)</button>' +
+                  '<button type="button" class="btn-pill btn-pill-green" data-action="open-add-log-date" data-date="' + escapeHtml(d) + '">+ 新增動作到此日</button>' +
+                '</div>' +
+                dayLogs.map(buildLogCardHtml).join('') +
+              '</div>';
+          }
+
+          hHtml += '</div>';
+        });
+
+        historyList.innerHTML = hHtml;
+      }
+
+      // 複製課表到剪貼簿（含 fallback）
+      function copyWorkoutText(dateISO) {
+        var stu = getStudent(state.studentId);
+        if (!stu) return;
+        var logs = (stu.logs || []).filter(function (l) { return l.date === dateISO; });
+        if (logs.length === 0) {
+          showToast('呢一日未有訓練動作', true);
+          return;
+        }
+
+        var dateText = formatDDMMYYYY(dateISO);
+        var sg = getSubGroup(stu.subGroupId);
+        var lines = [];
+        lines.push('【' + stu.name + '】' + stu.category + (sg ? ' · ' + sg.name : ''));
+        lines.push('日期：' + dateText);
+        lines.push('━━━━━━━━━━━━━━');
+        if (stu.bigGoal) lines.push('大目標：' + stu.bigGoal);
+        if (stu.shortGoal) lines.push('近期目標：' + stu.shortGoal);
+        if (stu.bigGoal || stu.shortGoal) lines.push('━━━━━━━━━━━━━━');
+
+        logs.forEach(function (l, idx) {
+          lines.push((idx + 1) + '. ' + l.exercise);
+          lines.push('   • ' + (l.weight ? l.weight + ' | ' : '') + l.sets + ' 組 × ' + l.reps + ' 下');
+          if (l.notes) lines.push('   • 備注：' + l.notes);
+        });
+
+        lines.push('繼續加油！有問題隨時搵我');
+        var text = lines.join('\n');
+
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            var ok = document.execCommand('copy');
+            showToast(ok ? '已複製課表！可直接貼上 WhatsApp' : '複製失敗', !ok);
+          } catch (e) {
+            showToast('複製失敗', true);
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('已複製課表！可直接貼上 WhatsApp');
+          }).catch(function () {
+            fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      // 學生 Modal 子群組下拉同步
+      function syncStudentSubGroupSelect(selectedId) {
+        var cat = document.getElementById('stuCategorySelect').value;
+        var meta = getCategoryMeta(cat);
+        var wrap = document.getElementById('stuSubGroupWrap');
+        var sel = document.getElementById('stuSubGroupSelect');
+
+        if (!meta.hasSubGroups) {
+          wrap.classList.add('hidden');
+          sel.innerHTML = '';
+          return;
+        }
+
+        document.getElementById('stuSubGroupLabel').textContent = '所屬' + meta.subLabel;
+        var groups = appData.subGroups.filter(function (g) { return g.category === cat; });
+        if (groups.length === 0) {
+          sel.innerHTML = '<option value="">暫無' + escapeHtml(meta.subLabel) + '（請先新增）</option>';
+        } else {
+          sel.innerHTML = groups.map(function (g) {
+            return '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.name) + '</option>';
+          }).join('');
+          if (selectedId && groups.some(function (g) { return g.id === selectedId; })) {
+            sel.value = selectedId;
+          }
+        }
+        wrap.classList.remove('hidden');
+      }
+
+      // 全域事件委派（所有動態點擊）
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        var id = btn.getAttribute('data-id');
+        var date = btn.getAttribute('data-date');
+
+        if (action === 'close-modal') {
+          closeModal(btn.getAttribute('data-target'));
+          return;
+        }
+
+        if (action === 'open-backup') {
+          openModal('modalBackup');
+          return;
+        }
+
+        if (action === 'go-back') {
+          if (state.view === 'subgroups') {
+            navigate('home', null, null, null);
+          } else if (state.view === 'students') {
+            var m = getCategoryMeta(state.category);
+            if (m.hasSubGroups) navigate('subgroups', state.category, null, null);
+            else navigate('home', null, null, null);
+          } else if (state.view === 'profile') {
+            var stu = getStudent(state.studentId);
+            if (stu) {
+              var mStu = getCategoryMeta(stu.category);
+              navigate('students', stu.category, mStu.hasSubGroups ? stu.subGroupId : null, null);
+            } else {
+              navigate('home', null, null, null);
+            }
+          }
+          return;
+        }
+
+        if (action === 'open-category') {
+          var catId = btn.getAttribute('data-category');
+          var catMeta = getCategoryMeta(catId);
+          if (catMeta.hasSubGroups) navigate('subgroups', catId, null, null);
+          else navigate('students', catId, null, null);
+          return;
+        }
+
+        if (action === 'open-subgroup') {
+          var sg = getSubGroup(id);
+          if (sg) navigate('students', sg.category, sg.id, null);
+          return;
+        }
+
+        if (action === 'open-student') {
+          var stuOpen = getStudent(id);
+          if (stuOpen) navigate('profile', stuOpen.category, stuOpen.subGroupId, stuOpen.id);
+          return;
+        }
+
+        if (action === 'open-add-subgroup') {
+          var mAdd = getCategoryMeta(state.category);
+          document.getElementById('modalSubGroupTitle').textContent = '新增' + mAdd.subLabel;
+          document.getElementById('sgNameLabel').textContent = mAdd.subLabel + '名稱';
+          document.getElementById('sgEditId').value = '';
+          document.getElementById('sgNameInput').value = '';
+          openModal('modalSubGroup');
+          return;
+        }
+
+        if (action === 'open-edit-subgroup') {
+          var sgEdit = getSubGroup(id);
+          if (!sgEdit) return;
+          var mEdit = getCategoryMeta(sgEdit.category);
+          document.getElementById('modalSubGroupTitle').textContent = '編輯' + mEdit.subLabel + '名稱';
+          document.getElementById('sgNameLabel').textContent = mEdit.subLabel + '名稱';
+          document.getElementById('sgEditId').value = sgEdit.id;
+          document.getElementById('sgNameInput').value = sgEdit.name;
+          openModal('modalSubGroup');
+          return;
+        }
+
+        if (action === 'delete-subgroup') {
+          var sgDel = getSubGroup(id);
+          if (!sgDel) return;
+          var mDel = getCategoryMeta(sgDel.category);
+          var count = appData.students.filter(function (s) { return s.subGroupId === sgDel.id; }).length;
+          askConfirm(
+            '刪除「' + sgDel.name + '」？',
+            count > 0 ? '入面有 ' + count + ' 位學生，刪除後學生同訓練紀錄會一併刪除，無法復原。' : '確定刪除呢個' + mDel.subLabel + '？',
+            function () {
+              appData.subGroups = appData.subGroups.filter(function (g) { return g.id !== sgDel.id; });
+              appData.students = appData.students.filter(function (s) { return s.subGroupId !== sgDel.id; });
+              saveData();
+              render();
+              showToast('已刪除' + mDel.subLabel);
+            }
+          );
+          return;
+        }
+
+        if (action === 'open-add-student') {
+          document.getElementById('modalStudentTitle').textContent = '新增學生';
+          document.getElementById('stuEditId').value = '';
+          document.getElementById('stuCategorySelect').value = state.category || 'PT學生';
+          syncStudentSubGroupSelect(state.subGroupId || null);
+          document.getElementById('stuNameInput').value = '';
+          openModal('modalStudent');
+          return;
+        }
+
+        if (action === 'open-edit-student' || action === 'open-edit-current-student') {
+          var targetStuId = action === 'open-edit-current-student' ? state.studentId : id;
+          var sEdit = getStudent(targetStuId);
+          if (!sEdit) return;
+          document.getElementById('modalStudentTitle').textContent = '編輯學生';
+          document.getElementById('stuEditId').value = sEdit.id;
+          document.getElementById('stuCategorySelect').value = sEdit.category;
+          syncStudentSubGroupSelect(sEdit.subGroupId);
+          document.getElementById('stuNameInput').value = sEdit.name;
+          openModal('modalStudent');
+          return;
+        }
+
+        if (action === 'delete-student') {
+          var sDel = getStudent(id);
+          if (!sDel) return;
+          askConfirm(
+            '刪除「' + sDel.name + '」？',
+            '呢位學生嘅所有目標同訓練紀錄都會一併刪除，無法復原。',
+            function () {
+              appData.students = appData.students.filter(function (s) { return s.id !== sDel.id; });
+              saveData();
+              render();
+              showToast('已刪除學生');
+            }
+          );
+          return;
+        }
+
+        if (action === 'open-add-log' || action === 'open-add-log-date') {
+          var presetDate = date || getTodayISO();
+          document.getElementById('modalLogTitle').textContent = '新增訓練動作';
+          document.getElementById('logEditId').value = '';
+          document.getElementById('logDateInput').value = presetDate;
+          document.getElementById('logDateHint').textContent = '顯示日期：' + formatDDMMYYYY(presetDate);
+          document.getElementById('logExerciseInput').value = '';
+          document.getElementById('logWeightInput').value = '';
+          document.getElementById('logSetsInput').value = '';
+          document.getElementById('logRepsInput').value = '';
+          document.getElementById('logNotesInput').value = '';
+          activeExTab = null;
+          renderQuickExercises('');
+          openModal('modalLog');
+          return;
+        }
+
+        if (action === 'open-edit-log') {
+          var sLog = getStudent(state.studentId);
+          if (!sLog) return;
+          var found = sLog.logs.find(function (l) { return l.id === id; });
+          if (!found) return;
+          document.getElementById('modalLogTitle').textContent = '編輯訓練動作';
+          document.getElementById('logEditId').value = found.id;
+          document.getElementById('logDateInput').value = found.date;
+          document.getElementById('logDateHint').textContent = '顯示日期：' + formatDDMMYYYY(found.date);
+          document.getElementById('logExerciseInput').value = found.exercise || '';
+          document.getElementById('logWeightInput').value = found.weight || '';
+          document.getElementById('logSetsInput').value = found.sets || '';
+          document.getElementById('logRepsInput').value = found.reps || '';
+          document.getElementById('logNotesInput').value = found.notes || '';
+          activeExTab = null;
+          renderQuickExercises(found.exercise || '');
+          openModal('modalLog');
+          return;
+        }
+
+        if (action === 'delete-log') {
+          var sLogDel = getStudent(state.studentId);
+          if (!sLogDel) return;
+          var targetLog = sLogDel.logs.find(function (l) { return l.id === id; });
+          if (!targetLog) return;
+          askConfirm(
+            '刪除「' + targetLog.exercise + '」？',
+            '刪除呢個動作紀錄後無法復原。',
+            function () {
+              sLogDel.logs = sLogDel.logs.filter(function (l) { return l.id !== id; });
+              saveData();
+              renderProfile();
+              showToast('已刪除動作');
+            }
+          );
+          return;
+        }
+
+        if (action === 'switch-ex-tab') {
+          var pickedTab = btn.getAttribute('data-tab') || null;
+          activeExTab = (activeExTab === pickedTab) ? null : pickedTab;
+          renderQuickExercises();
+          return;
+        }
+
+        if (action === 'reset-ex-tab') {
+          activeExTab = null;
+          renderQuickExercises();
+          return;
+        }
+
+        if (action === 'pick-quick-ex') {
+          var exName = btn.getAttribute('data-name') || '';
+          var exInput = document.getElementById('logExerciseInput');
+          exInput.value = exName;
+          document.querySelectorAll('#quickExChips .quick-ex-chip').forEach(function (c) {
+            c.classList.toggle('selected', c === btn);
+          });
+          return;
+        }
+
+        if (action === 'toggle-date') {
+          if (state.expandedDates.has(date)) state.expandedDates.delete(date);
+          else state.expandedDates.add(date);
+          renderProfile();
+          return;
+        }
+
+        if (action === 'copy-date') {
+          copyWorkoutText(date);
+          return;
+        }
+
+        if (action === 'export-json') {
+          try {
+            var json = JSON.stringify(appData, null, 2);
+            var blob = new Blob([json], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = '學生訓練紀錄備份_' + formatDDMMYYYY(getTodayISO()) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已匯出 JSON 備份');
+          } catch (err) {
+            showToast('匯出失敗', true);
+          }
+          return;
+        }
+      });
+
+      // 點擊 Modal 背景關閉
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) backdrop.classList.add('hidden');
+        });
+      });
+
+      // Confirm 確定按鈕
+      document.getElementById('btnConfirmOk').addEventListener('click', function () {
+        if (typeof confirmAction === 'function') confirmAction();
+        confirmAction = null;
+        closeModal('modalConfirm');
+      });
+
+      // 分類改變時同步球隊/小組選項
+      document.getElementById('stuCategorySelect').addEventListener('change', function () {
+        syncStudentSubGroupSelect(null);
+      });
+
+      // 訓練日期即時顯示 DD-MM-YYYY
+      document.getElementById('logDateInput').addEventListener('change', function (e) {
+        document.getElementById('logDateHint').textContent = e.target.value ? '顯示日期：' + formatDDMMYYYY(e.target.value) : '';
+      });
+
+      // 表單：新增 / 改名 球隊或小組
+      document.getElementById('formSubGroup').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('sgEditId').value;
+        var name = document.getElementById('sgNameInput').value.trim();
+        if (!name) return;
+
+        if (editId) {
+          var sg = getSubGroup(editId);
+          if (sg) sg.name = name;
+          showToast('已更新名稱');
+        } else {
+          appData.subGroups.push({
+            id: 'sg_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            category: state.category,
+            name: name
+          });
+          showToast('已新增「' + name + '」');
+        }
+
+        saveData();
+        closeModal('modalSubGroup');
+        render();
+      });
+
+      // 表單：新增 / 編輯 學生
+      document.getElementById('formStudent').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var editId = document.getElementById('stuEditId').value;
+        var category = document.getElementById('stuCategorySelect').value;
+        var meta = getCategoryMeta(category);
+        var subGroupId = meta.hasSubGroups ? document.getElementById('stuSubGroupSelect').value : null;
+        var name = document.getElementById('stuNameInput').value.trim();
+
+        if (!name) return;
+        if (meta.hasSubGroups && !subGroupId) {
+          showToast('請先建立一個' + meta.subLabel, true);
+          return;
+        }
+
+        if (editId) {
+          var stu = getStudent(editId);
+          if (stu) {
+            stu.name = name;
+            stu.category = category;
+            stu.subGroupId = subGroupId;
+            if (state.view === 'profile' && state.studentId === stu.id) {
+              state.category = category;
+              state.subGroupId = subGroupId;
+            }
+          }
+          showToast('已更新學生資料');
+        } else {
+          appData.students.push({
+            id: 'stu_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            category: category,
+            subGroupId: subGroupId,
+            name: name,
+            bigGoal: '',
+            shortGoal: '',
+            logs: []
+          });
+          showToast('已新增學生「' + name + '」');
+        }
+
+        saveData();
+        closeModal('modalStudent');
+        render();
+      });
+
+      // 表單：新增 / 編輯 訓練動作
+      document.getElementById('formLog').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var stu = getStudent(state.studentId);
+        if (!stu) return;
+
+        var editId = document.getElementById('logEditId').value;
+        var date = document.getElementById('logDateInput').value;
+        var exercise = document.getElementById('logExerciseInput').value.trim();
+        var weight = document.getElementById('logWeightInput').value.trim();
+        var sets = document.getElementById('logSetsInput').value.trim();
+        var reps = document.getElementById('logRepsInput').value.trim();
+        var notes = document.getElementById('logNotesInput').value.trim();
+
+        if (!date || !exercise || !sets || !reps) return;
+
+        if (editId) {
+          var idx = stu.logs.findIndex(function (l) { return l.id === editId; });
+          if (idx !== -1) {
+            stu.logs[idx] = { id: editId, date: date, exercise: exercise, weight: weight, sets: sets, reps: reps, notes: notes };
+          }
+          showToast('已更新動作');
+        } else {
+          stu.logs.push({
+            id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            date: date,
+            exercise: exercise,
+            weight: weight,
+            sets: sets,
+            reps: reps,
+            notes: notes
+          });
+          state.expandedDates.add(date);
+          showToast('已新增訓練動作');
+        }
+
+        saveData();
+        closeModal('modalLog');
+        renderProfile();
+      });
+
+      // 目標自動儲存
+      function bindGoalAutoSave(inputId, field, indicatorId, timerKey) {
+        var input = document.getElementById(inputId);
+        var indicator = document.getElementById(indicatorId);
+        input.addEventListener('input', function () {
+          var stu = getStudent(state.studentId);
+          if (!stu) return;
+          stu[field] = input.value;
+          saveData();
+          indicator.classList.add('show');
+          clearTimeout(saveGoalTimers[timerKey]);
+          saveGoalTimers[timerKey] = setTimeout(function () {
+            indicator.classList.remove('show');
+          }, 1200);
+        });
+      }
+      bindGoalAutoSave('bigGoalInput', 'bigGoal', 'bigGoalSaved', 'big');
+      bindGoalAutoSave('shortGoalInput', 'shortGoal', 'shortGoalSaved', 'short');
+
+      // 匯入 JSON 還原
+      document.getElementById('importFileInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.students)) {
+              throw new Error('Invalid format');
+            }
+            appData = normalizeData(parsed);
+            saveData();
+            closeModal('modalBackup');
+            navigate('home', null, null, null);
+            showToast('已成功還原資料！');
+          } catch (err) {
+            showToast('JSON 檔案格式不正確', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // 啟動
+      loadData();
+      render();
+    });
+  </script>
+</body>
+</html>
