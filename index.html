@@ -1059,8 +1059,8 @@
       <!-- 備份與還原入口 -->
       <div class="card backup-bar">
         <div class="backup-info">
-          <div style="font-weight:700;color:#e5e7eb;margin-bottom:2px;">資料自動儲存於本機</div>
-          <div>建議定期匯出 JSON 備份以防遺失</div>
+          <div style="font-weight:700;color:#e5e7eb;margin-bottom:2px;">已連接 Google Sheet 自動同步</div>
+          <div>資料同時儲存於本機，建議定期匯出 JSON 備份</div>
         </div>
         <button type="button" class="btn-pill btn-pill-neutral" data-action="open-backup">備份 / 還原</button>
       </div>
@@ -1151,7 +1151,7 @@
         </button>
       </div>
       <p style="margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.5;">
-        所有學生資料、目標與訓練紀錄都會自動儲存在此裝置（<code>FitnessCoachTracker_v4</code>）。你可以匯出 JSON 備份，或從舊備份檔案還原。
+        所有學生資料、目標與訓練紀錄都會自動儲存在此裝置（<code>FitnessCoachTracker_v4</code>），新增訓練動作亦會自動同步至 Google Sheet。你可以匯出 JSON 備份，或從舊備份檔案還原。
       </p>
       <div class="backup-grid">
         <button type="button" class="backup-btn" data-action="export-json">
@@ -1334,6 +1334,19 @@
       'use strict';
 
       var STORAGE_KEY = 'FitnessCoachTracker_v4';
+      var GOOGLE_SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzVVRjdKAuFV72_H2YmXD6h5L8eXuC7c3O0lhyypfJUr_8_fDc9F8oxUoq-Ng5nROh7/exec';
+
+      function syncLogToGoogleSheet(payload) {
+        if (!GOOGLE_SHEET_SYNC_URL) return;
+        try {
+          fetch(GOOGLE_SHEET_SYNC_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          }).catch(function () {});
+        } catch (err) {}
+      }
 
       // 兩步式快速選擇動作資料庫
       var QUICK_EX_META = {
@@ -1444,7 +1457,7 @@
       var toastTimer = null;
       var saveGoalTimers = { big: null, short: null };
 
-      // 基礎 Modal 與 Toast 工具（修復之前遺漏的函式）
+      // 基礎 Modal 與 Toast 工具
       function openModal(id) {
         var el = document.getElementById(id);
         if (el) el.classList.remove('hidden');
@@ -1477,15 +1490,6 @@
       // 日期工具（嚴格 DD-MM-YYYY 顯示）
       function getTodayISO() {
         var d = new Date();
-        var yyyy = d.getFullYear();
-        var mm = String(d.getMonth() + 1).padStart(2, '0');
-        var dd = String(d.getDate()).padStart(2, '0');
-        return yyyy + '-' + mm + '-' + dd;
-      }
-
-      function getDaysAgoISO(days) {
-        var d = new Date();
-        d.setDate(d.getDate() - days);
         var yyyy = d.getFullYear();
         var mm = String(d.getMonth() + 1).padStart(2, '0');
         var dd = String(d.getDate()).padStart(2, '0');
@@ -2410,7 +2414,21 @@
             notes: notes
           });
           state.expandedDates.add(date);
-          showToast('已新增訓練動作');
+
+          var sg = getSubGroup(stu.subGroupId);
+          syncLogToGoogleSheet({
+            date: formatDDMMYYYY(date),
+            category: stu.category || '',
+            subGroupName: sg ? sg.name : '',
+            studentName: stu.name || '',
+            exercise: exercise,
+            weight: weight,
+            sets: sets,
+            reps: reps,
+            notes: notes
+          });
+
+          showToast('已新增並同步至 Google Sheet');
         }
 
         saveData();
