@@ -792,7 +792,7 @@
         </button>
         <div class="footer-grid">
           <button type="button" class="btn-secondary" data-action="open-backup">備份 / 還原 JSON</button>
-          <button type="button" class="btn-secondary btn-danger" data-action="clear-all-data">清空所有資料</button>
+          <button type="button" class="btn-secondary btn-danger" data-action="reset-demo">重設示範資料</button>
         </div>
       </div>
     </section>
@@ -1032,7 +1032,7 @@
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn-primary" data-action="import-json">還原資料</button>
-        <button type="button" class="btn-secondary btn-danger" data-action="clear-all-data">清空所有資料</button>
+        <button type="button" class="btn-secondary btn-danger" data-action="reset-demo">重設示範資料</button>
       </div>
     </div>
   </div>
@@ -1170,13 +1170,157 @@
       let toastTimer = null;
       let goalSaveTimer = null;
       let metricSaveTimer = null;
-      let pendingClearAll = false;
-      let clearAllTimer = null;
 
-      function createEmptyData() {
+      function createSeedData() {
         return {
-          subGroups: [],
-          students: []
+          subGroups: [
+            { id: 'sg_team_vb', category: 'TEAM', name: '男子排球 A 隊' },
+            { id: 'sg_grp_tue', category: 'GROUP', name: '週二晚增肌小組' }
+          ],
+          students: [
+            {
+              id: 'st_jason',
+              category: 'PT',
+              subGroupId: null,
+              name: '阿明 (Jason)',
+              height: '176',
+              weight: '72.5',
+              dob: '1997-04-12',
+              standingReach: '226',
+              cmjReach: '286',
+              sjReach: '278',
+              approachReach: '302',
+              jumpHistory: [
+                {
+                  id: 'jh_j_1',
+                  date: '2026-10-15',
+                  standingReach: '226',
+                  cmjReach: '281',
+                  sjReach: '274',
+                  approachReach: '296',
+                  notes: '初期基準測試'
+                },
+                {
+                  id: 'jh_j_2',
+                  date: '2026-12-01',
+                  standingReach: '226',
+                  cmjReach: '286',
+                  sjReach: '278',
+                  approachReach: '302',
+                  notes: '下肢爆發力顯著提升'
+                }
+              ],
+              bigGoal: '體脂降至 14%，強化下肢爆發力',
+              shortGoal: '槓鈴深蹲穩定 100kg × 5',
+              logs: [
+                { id: 'lg_j_1', date: '2026-12-10', exercise: 'BB Back Squat (槓鈴後深蹲)', weight: '95kg', sets: '4', reps: '5', notes: '底部停頓 1 秒，核心穩定' },
+                { id: 'lg_j_2', date: '2026-12-10', exercise: 'DB RDL (啞鈴羅馬尼亞硬舉)', weight: '26kg×2', sets: '3', reps: '10', notes: '膕繩肌拉伸感良好' },
+                { id: 'lg_j_3', date: '2026-12-16', exercise: 'BB Back Squat (槓鈴後深蹲)', weight: '100kg', sets: '4', reps: '5', notes: '成功突破 100kg！' },
+                { id: 'lg_j_4', date: '2026-12-16', exercise: 'Box Jump (跳箱)', weight: '60cm', sets: '4', reps: '5', notes: '落地輕盈，膝蓋無內扣' }
+              ]
+            },
+            {
+              id: 'st_chloe',
+              category: 'PT',
+              subGroupId: null,
+              name: 'Chloe',
+              height: '164',
+              weight: '54',
+              dob: '1999-08-23',
+              standingReach: '208',
+              cmjReach: '254',
+              sjReach: '248',
+              approachReach: '266',
+              jumpHistory: [
+                {
+                  id: 'jh_c_1',
+                  date: '2026-11-10',
+                  standingReach: '208',
+                  cmjReach: '254',
+                  sjReach: '248',
+                  approachReach: '266',
+                  notes: '狀態良好'
+                }
+              ],
+              bigGoal: '改善體態與臀腿線條',
+              shortGoal: '臀推突破 80kg × 10',
+              logs: [
+                { id: 'lg_c_1', date: '2026-12-14', exercise: 'BB Hip Thrust (槓鈴臀推)', weight: '75kg', sets: '4', reps: '10', notes: '頂峰收縮 2 秒' },
+                { id: 'lg_c_2', date: '2026-12-14', exercise: 'DB Bulgarian Split Squat (保加利亞分腿蹲)', weight: '10kg×2', sets: '3', reps: '10/腳', notes: '左腳平衡稍弱' }
+              ]
+            },
+            {
+              id: 'st_hin',
+              category: 'TEAM',
+              subGroupId: 'sg_team_vb',
+              name: '軒仔 (主攻手)',
+              height: '185',
+              weight: '76',
+              dob: '2003-02-05',
+              standingReach: '240',
+              cmjReach: '312',
+              sjReach: '302',
+              approachReach: '332',
+              jumpHistory: [
+                {
+                  id: 'jh_h_1',
+                  date: '2026-09-20',
+                  standingReach: '240',
+                  cmjReach: '306',
+                  sjReach: '296',
+                  approachReach: '325',
+                  notes: '季前體測'
+                },
+                {
+                  id: 'jh_h_2',
+                  date: '2026-12-08',
+                  standingReach: '240',
+                  cmjReach: '312',
+                  sjReach: '302',
+                  approachReach: '332',
+                  notes: '助跑摸高破個人紀錄 332cm'
+                }
+              ],
+              bigGoal: '助跑摸高突破 338cm，準備大專聯賽',
+              shortGoal: '提升單腳起跳穩定度與落地緩衝',
+              logs: [
+                { id: 'lg_h_1', date: '2026-12-12', exercise: 'CMJ Countermovement Jump (反向跳)', weight: 'BW', sets: '4', reps: '6', notes: '強調手臂擺動配合' },
+                { id: 'lg_h_2', date: '2026-12-12', exercise: 'Depth Jump (落地跳)', weight: '40cm', sets: '3', reps: '5', notes: '觸地時間短' },
+                { id: 'lg_h_3', date: '2026-12-18', exercise: 'BB Front Squat (槓鈴前深蹲)', weight: '80kg', sets: '4', reps: '5', notes: '上身保持直立' },
+                { id: 'lg_h_4', date: '2026-12-18', exercise: 'Pogo Jumps (連續腳踝彈跳)', weight: 'BW', sets: '3', reps: '15', notes: '腳踝剛性表現佳' }
+              ]
+            },
+            {
+              id: 'st_kevin',
+              category: 'GROUP',
+              subGroupId: 'sg_grp_tue',
+              name: 'Kevin',
+              height: '179',
+              weight: '78',
+              dob: '1994-11-30',
+              standingReach: '230',
+              cmjReach: '280',
+              sjReach: '272',
+              approachReach: '294',
+              jumpHistory: [
+                {
+                  id: 'jh_k_1',
+                  date: '2026-11-05',
+                  standingReach: '230',
+                  cmjReach: '280',
+                  sjReach: '272',
+                  approachReach: '294',
+                  notes: '增肌期體測紀錄'
+                }
+              ],
+              bigGoal: '上半身肌肥大與核心穩定',
+              shortGoal: '啞鈴臥推突破 30kg×2 × 8',
+              logs: [
+                { id: 'lg_k_1', date: '2026-12-15', exercise: 'DB Bench Press (啞鈴臥推)', weight: '28kg×2', sets: '4', reps: '8', notes: '最後一組第 8 下需要輕微輔助' },
+                { id: 'lg_k_2', date: '2026-12-15', exercise: 'Lat Pulldown (高位下拉)', weight: '60kg', sets: '4', reps: '10', notes: '控制離心 2 秒' }
+              ]
+            }
+          ]
         };
       }
 
@@ -1184,7 +1328,7 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
-            state = createEmptyData();
+            state = createSeedData();
             saveData();
           } else {
             const parsed = JSON.parse(raw);
@@ -1197,7 +1341,7 @@
             };
           }
         } catch (err) {
-          state = createEmptyData();
+          state = createSeedData();
           saveData();
         }
 
@@ -1873,33 +2017,40 @@
           openModal('modalBackup');
         } else if (action === 'close-modal') {
           closeModal(target.dataset.modal);
-        } else if (action === 'clear-all-data') {
-          if (!pendingClearAll) {
-            pendingClearAll = true;
-            clearTimeout(clearAllTimer);
-            clearAllTimer = setTimeout(() => {
-              pendingClearAll = false;
-              document.querySelectorAll('[data-action="clear-all-data"]').forEach(btn => {
-                btn.textContent = '清空所有資料';
-              });
-            }, 3500);
-            document.querySelectorAll('[data-action="clear-all-data"]').forEach(btn => {
-              btn.textContent = '再撳確認清空';
-            });
-            showToast('再撳一次確認清空所有資料');
-            return;
-          }
-          clearTimeout(clearAllTimer);
-          pendingClearAll = false;
-          document.querySelectorAll('[data-action="clear-all-data"]').forEach(btn => {
-            btn.textContent = '清空所有資料';
-          });
-          state = createEmptyData();
+        } else if (action === 'reset-demo') {
+          state = createSeedData();
           saveData();
           closeModal('modalBackup');
           nav.view = 'home';
           render();
-          showToast('已清空所有資料 ✓');
+          showToast('已重設示範資料 ✓');
+        } else if (action === 'export-json') {
+          const json = JSON.stringify(state, null, 2);
+          document.getElementById('backupJsonInput').value = json;
+          copyTextSafe(json, '已匯出並複製 JSON 備份');
+        } else if (action === 'import-json') {
+          try {
+            const raw = document.getElementById('backupJsonInput').value.trim();
+            if (!raw) {
+              showToast('請先貼上 JSON 內容');
+              return;
+            }
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.students)) {
+              throw new Error('Invalid format');
+            }
+            state = {
+              subGroups: Array.isArray(parsed.subGroups) ? parsed.subGroups : [],
+              students: parsed.students
+            };
+            saveData();
+            closeModal('modalBackup');
+            nav.view = 'home';
+            render();
+            showToast('還原資料成功 ✓');
+          } catch (err) {
+            showToast('JSON 格式錯誤，無法還原');
+          }
         } else if (action === 'manual-sync') {
           triggerSync(true);
         }
@@ -2086,7 +2237,7 @@
           loadState();
           render();
         } catch (err) {
-          state = createEmptyData();
+          state = createSeedData();
           saveData();
           render();
         }
