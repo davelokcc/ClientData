@@ -54,7 +54,7 @@
     }
 
     body {
-      padding-bottom: 108px;
+      padding-bottom: 120px;
     }
 
     button, input, select, textarea {
@@ -106,6 +106,50 @@
       gap: 10px;
       min-width: 0;
       flex: 1;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: #e5e7eb;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6b7280;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+
+    .sync-dot.synced {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    }
+
+    .sync-dot.syncing {
+      background: #f59e0b;
+      animation: pulseSync 1s infinite;
+    }
+
+    .sync-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+    }
+
+    @keyframes pulseSync {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
 
     .btn-back {
@@ -325,10 +369,16 @@
       color: #fff;
     }
 
-    /* 首頁備份按鈕 */
+    /* 首頁底部雲端同步與備份卡片 */
     .backup-bar {
       margin-top: 22px;
-      padding: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .backup-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -338,7 +388,32 @@
     .backup-info {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.45;
+    }
+
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e5e7eb;
+      margin-bottom: 3px;
+    }
+
+    .btn-cloud-sync {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(96, 165, 250, 0.42);
+      color: #e0f2fe;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     /* 列表卡片 (球隊/小組/學生) */
@@ -1040,6 +1115,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div id="topbarLeft" class="nav-left"></div>
+      <div id="headerSyncPill" class="sync-pill" title="雲端同步狀態">
+        <span id="headerSyncDot" class="sync-dot"></span>
+        <span id="headerSyncText">未同步</span>
+      </div>
     </div>
   </header>
 
@@ -1056,13 +1135,22 @@
 
       <div id="homeCategories" class="stack"></div>
 
-      <!-- 備份與還原入口 -->
+      <!-- 底部：同步狀態燈號、時間及手動 Google Drive 雲端同步制 -->
       <div class="card backup-bar">
-        <div class="backup-info">
-          <div style="font-weight:700;color:#e5e7eb;margin-bottom:2px;">已連接 Google Sheet 自動同步</div>
-          <div>資料同時儲存於本機，建議定期匯出 JSON 備份</div>
+        <div class="backup-top">
+          <div class="backup-info">
+            <div class="sync-status-row">
+              <span id="footerSyncDot" class="sync-dot"></span>
+              <span id="footerSyncLabel">雲端同步狀態：待命</span>
+            </div>
+            <div id="footerSyncTime">上次同步時間：未有紀錄</div>
+          </div>
+          <button type="button" class="btn-pill btn-pill-neutral" data-action="open-backup">備份 / 還原</button>
         </div>
-        <button type="button" class="btn-pill btn-pill-neutral" data-action="open-backup">備份 / 還原</button>
+        <button type="button" class="btn-cloud-sync" data-action="manual-cloud-sync">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          <span>手動 Google Drive 雲端同步</span>
+        </button>
       </div>
     </section>
 
@@ -1334,18 +1422,100 @@
       'use strict';
 
       var STORAGE_KEY = 'FitnessCoachTracker_v4';
+      var SYNC_META_KEY = 'FitnessCoachTracker_sync_meta';
       var GOOGLE_SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzVVRjdKAuFV72_H2YmXD6h5L8eXuC7c3O0lhyypfJUr_8_fDc9F8oxUoq-Ng5nROh7/exec';
 
-      function syncLogToGoogleSheet(payload) {
-        if (!GOOGLE_SHEET_SYNC_URL) return;
+      function getNowDisplayTime() {
+        var d = new Date();
+        var dd = String(d.getDate()).padStart(2, '0');
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var yyyy = d.getFullYear();
+        var hh = String(d.getHours()).padStart(2, '0');
+        var min = String(d.getMinutes()).padStart(2, '0');
+        var sec = String(d.getSeconds()).padStart(2, '0');
+        return dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min + ':' + sec;
+      }
+
+      function loadSyncMeta() {
         try {
-          fetch(GOOGLE_SHEET_SYNC_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          }).catch(function () {});
-        } catch (err) {}
+          var raw = localStorage.getItem(SYNC_META_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { status: 'idle', lastTime: '' };
+      }
+
+      function saveSyncMeta(status, lastTime) {
+        try {
+          localStorage.setItem(SYNC_META_KEY, JSON.stringify({ status: status, lastTime: lastTime || '' }));
+        } catch (e) {}
+      }
+
+      function updateSyncUI(status, timeStr) {
+        var hDot = document.getElementById('headerSyncDot');
+        var hText = document.getElementById('headerSyncText');
+        var fDot = document.getElementById('footerSyncDot');
+        var fLabel = document.getElementById('footerSyncLabel');
+        var fTime = document.getElementById('footerSyncTime');
+
+        var statusClass = status === 'synced' ? 'synced' : (status === 'syncing' ? 'syncing' : (status === 'error' ? 'error' : ''));
+        if (hDot) hDot.className = 'sync-dot ' + statusClass;
+        if (fDot) fDot.className = 'sync-dot ' + statusClass;
+
+        if (status === 'syncing') {
+          if (hText) hText.textContent = '同步中...';
+          if (fLabel) fLabel.textContent = '雲端同步狀態：同步中...';
+        } else if (status === 'synced') {
+          if (hText) hText.textContent = timeStr ? timeStr.split(' ')[1].slice(0, 5) + ' 已同步' : '已同步';
+          if (fLabel) fLabel.textContent = '雲端同步狀態：已同步';
+          if (fTime && timeStr) fTime.textContent = '上次同步時間：' + timeStr;
+        } else if (status === 'error') {
+          if (hText) hText.textContent = '同步失敗';
+          if (fLabel) fLabel.textContent = '雲端同步狀態：同步失敗';
+        } else {
+          if (hText) hText.textContent = '待同步';
+          if (fLabel) fLabel.textContent = '雲端同步狀態：待命';
+          if (fTime) fTime.textContent = timeStr ? ('上次同步時間：' + timeStr) : '上次同步時間：未有紀錄';
+        }
+      }
+
+      function syncLogToGoogleSheet(payload, showFeedback) {
+        if (!GOOGLE_SHEET_SYNC_URL) return Promise.resolve(false);
+        updateSyncUI('syncing', loadSyncMeta().lastTime);
+        return fetch(GOOGLE_SHEET_SYNC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(function () {
+          var nowStr = getNowDisplayTime();
+          saveSyncMeta('synced', nowStr);
+          updateSyncUI('synced', nowStr);
+          if (showFeedback) showToast('已完成手動 Google 雲端同步 (' + nowStr.split(' ')[1].slice(0, 5) + ')');
+          return true;
+        }).catch(function () {
+          var meta = loadSyncMeta();
+          saveSyncMeta('error', meta.lastTime);
+          updateSyncUI('error', meta.lastTime);
+          if (showFeedback) showToast('雲端同步失敗，請檢查網絡連線', true);
+          return false;
+        });
+      }
+
+      function manualCloudSyncAll() {
+        var totalLogs = 0;
+        appData.students.forEach(function (stu) {
+          totalLogs += Array.isArray(stu.logs) ? stu.logs.length : 0;
+        });
+
+        var backupPayload = {
+          type: 'full_backup',
+          syncedAt: getNowDisplayTime(),
+          studentCount: appData.students.length,
+          logCount: totalLogs,
+          data: appData
+        };
+
+        syncLogToGoogleSheet(backupPayload, true);
       }
 
       // 兩步式快速選擇動作資料庫
@@ -1447,7 +1617,7 @@
       // 狀態
       var appData = { subGroups: [], students: [] };
       var state = {
-        view: 'home', // 'home' | 'subgroups' | 'students' | 'profile'
+        view: 'home',
         category: null,
         subGroupId: null,
         studentId: null,
@@ -1537,7 +1707,7 @@
         });
       }
 
-      // 空白初始資料（無內建示範學生）
+      // 空白初始資料
       function createDemoData() {
         return {
           subGroups: [],
@@ -1545,7 +1715,7 @@
         };
       }
 
-      // localStorage 讀寫（加 try/catch）
+      // localStorage 讀寫
       function normalizeData(data) {
         if (!data || typeof data !== 'object') return createDemoData();
         var subGroups = Array.isArray(data.subGroups) ? data.subGroups : [];
@@ -1622,7 +1792,7 @@
         if (subGroupId !== undefined) state.subGroupId = subGroupId;
         if (studentId !== undefined) state.studentId = studentId;
         if (view === 'profile') {
-          state.expandedDates = new Set(); // 歷次訓練預設全部摺疊
+          state.expandedDates = new Set();
         }
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1955,7 +2125,7 @@
         historyList.innerHTML = hHtml;
       }
 
-      // 複製課表到剪貼簿（含 fallback）
+      // 複製課表到剪貼簿
       function copyWorkoutText(dateISO) {
         var stu = getStudent(state.studentId);
         if (!stu) return;
@@ -2040,7 +2210,7 @@
         wrap.classList.remove('hidden');
       }
 
-      // 全域事件委派（所有動態點擊）
+      // 全域事件委派
       document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -2055,6 +2225,11 @@
 
         if (action === 'open-backup') {
           openModal('modalBackup');
+          return;
+        }
+
+        if (action === 'manual-cloud-sync') {
+          manualCloudSyncAll();
           return;
         }
 
@@ -2426,9 +2601,9 @@
             sets: sets,
             reps: reps,
             notes: notes
-          });
+          }, false);
 
-          showToast('已新增並同步至 Google Sheet');
+          showToast('已新增動作，背景同步中...');
         }
 
         saveData();
@@ -2481,6 +2656,8 @@
 
       // 啟動
       loadData();
+      var initSyncMeta = loadSyncMeta();
+      updateSyncUI(initSyncMeta.status, initSyncMeta.lastTime);
       render();
     });
   </script>
