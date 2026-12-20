@@ -783,19 +783,23 @@
       <div class="stack" id="categoryList"></div>
 
       <div class="footer-card">
-        <div class="footer-meta">
+        <div class="footer-meta" style="margin-bottom:0;">
           <span>雲端同步狀態</span>
           <span id="footerSyncTime">上次同步：未曾同步</span>
         </div>
-        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#059669,#10b981);margin-bottom:8px;" data-action="manual-sync">
-          手動 Google Drive / Sheet 雲端同步
-        </button>
-        <button type="button" class="btn-secondary" style="width:100%;color:var(--cyan-tx);background:var(--cyan-bg);border-color:var(--cyan-bd);" data-action="restore-from-sheet">
-          從 Google Sheet 還原資料
-        </button>
-        <div class="footer-grid">
-          <button type="button" class="btn-secondary" data-action="open-backup">設定 / 備份 / 還原</button>
-          <button type="button" class="btn-secondary btn-danger" data-action="reset-demo">重設示範資料</button>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-secondary" style="width:100%;justify-content:space-between;" data-action="toggle-backup-panel">
+            <span>還原資料 / 備份設定</span>
+            <span id="backupPanelArrow" style="font-size:11px;color:var(--text-muted);">▼</span>
+          </button>
+        </div>
+        <div id="backupPanelBody" class="hidden" style="margin-top:8px;">
+          <button type="button" class="btn-secondary" style="width:100%;color:var(--cyan-tx);background:var(--cyan-bg);border-color:var(--cyan-bd);margin-bottom:8px;" data-action="restore-from-sheet">
+            從 Google Sheet 還原資料
+          </button>
+          <button type="button" class="btn-secondary" style="width:100%;" data-action="open-backup">
+            設定 / 備份 / 還原
+          </button>
         </div>
       </div>
     </section>
@@ -1041,9 +1045,8 @@
         <label>JSON 內容（可貼上還原）</label>
         <textarea id="backupJsonInput" class="textarea" rows="5" placeholder="將備份嘅 JSON 貼喺呢度..."></textarea>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div>
         <button type="button" class="btn-primary" data-action="import-json">還原資料</button>
-        <button type="button" class="btn-secondary btn-danger" data-action="reset-demo">重設示範資料</button>
       </div>
     </div>
   </div>
@@ -1123,7 +1126,7 @@
       const SYNC_META_KEY = 'FitnessCoachTracker_SyncMeta_v1';
       const GAS_URL_KEY = 'FitnessCoachTracker_GasUrl_v1';
       // 在此填入你的 Google Apps Script /exec 部署網址，或直接於 App 內「設定 / 備份 / 還原」輸入並儲存
-      const DEFAULT_GAS_URL = 'YOUR_GAS_EXEC_URL';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVVRjdKAuFV72_H2YmXD6h5L8eXuC7c3O0lhyypfJUr_8_fDc9F8oxUoq-Ng5nROh7/exec';
 
       function getGasUrl() {
         try {
@@ -2111,6 +2114,13 @@
             urlInput.value = current === 'YOUR_GAS_EXEC_URL' ? '' : current;
           }
           openModal('modalBackup');
+        } else if (action === 'toggle-backup-panel') {
+          const body = document.getElementById('backupPanelBody');
+          const arrow = document.getElementById('backupPanelArrow');
+          if (body && arrow) {
+            const isHidden = body.classList.toggle('hidden');
+            arrow.textContent = isHidden ? '▼' : '▲';
+          }
         } else if (action === 'save-gas-url') {
           const urlInput = document.getElementById('gasUrlInput');
           const val = urlInput ? urlInput.value.trim() : '';
