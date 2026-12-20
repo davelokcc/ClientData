@@ -787,11 +787,14 @@
           <span>雲端同步狀態</span>
           <span id="footerSyncTime">上次同步：未曾同步</span>
         </div>
-        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#059669,#10b981);" data-action="manual-sync">
-          手動 Google Drive 雲端同步
+        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#059669,#10b981);margin-bottom:8px;" data-action="manual-sync">
+          手動 Google Drive / Sheet 雲端同步
+        </button>
+        <button type="button" class="btn-secondary" style="width:100%;color:var(--cyan-tx);background:var(--cyan-bg);border-color:var(--cyan-bd);" data-action="restore-from-sheet">
+          從 Google Sheet 還原資料
         </button>
         <div class="footer-grid">
-          <button type="button" class="btn-secondary" data-action="open-backup">備份 / 還原 JSON</button>
+          <button type="button" class="btn-secondary" data-action="open-backup">設定 / 備份 / 還原</button>
           <button type="button" class="btn-secondary btn-danger" data-action="reset-demo">重設示範資料</button>
         </div>
       </div>
@@ -1017,11 +1020,19 @@
   <div id="modalBackup" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 class="modal-title">備份 / 還原 JSON</h3>
+        <h3 class="modal-title">設定 / 備份 / 還原</h3>
         <button type="button" class="btn-icon" data-action="close-modal" data-modal="modalBackup">✕</button>
       </div>
+      <div class="field" style="padding:10px;border-radius:12px;background:rgba(6,182,212,0.08);border:1px solid rgba(34,211,238,0.28);">
+        <label style="color:var(--cyan-tx);">Google Apps Script (/exec) 網址</label>
+        <input id="gasUrlInput" type="url" class="input" style="font-size:12px;margin-bottom:8px;" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-secondary btn-sm" data-action="save-gas-url">儲存網址</button>
+          <button type="button" class="btn-secondary btn-sm" style="color:var(--cyan-tx);background:var(--cyan-bg);border-color:var(--cyan-bd);" data-action="restore-from-sheet">從 Sheet 還原</button>
+        </div>
+      </div>
       <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;">
-        資料儲存於本機 <code>FitnessCoachTracker_v4</code>。你可以匯出複製 JSON，或貼上 JSON 還原。
+        資料儲存於本機 <code>FitnessCoachTracker_v5</code>。你可以匯出複製 JSON，或貼上 JSON 還原。
       </p>
       <div style="margin-bottom:10px;">
         <button type="button" class="btn-secondary" style="width:100%;" data-action="export-json">匯出並複製 JSON 備份</button>
@@ -1033,6 +1044,21 @@
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn-primary" data-action="import-json">還原資料</button>
         <button type="button" class="btn-secondary btn-danger" data-action="reset-demo">重設示範資料</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 確認從 Google Sheet 還原資料 -->
+  <div id="modalConfirmRestore" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" style="color:var(--amber-tx);">確認還原雲端資料？</h3>
+        <button type="button" class="btn-icon" data-action="close-modal" data-modal="modalConfirmRestore">✕</button>
+      </div>
+      <p id="confirmRestoreSummary" style="font-size:13px;color:var(--text);line-height:1.5;margin:0 0 14px;"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-secondary" data-action="close-modal" data-modal="modalConfirmRestore">取消</button>
+        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#059669,#10b981);" data-action="confirm-restore-sheet">確認覆蓋並還原</button>
       </div>
     </div>
   </div>
@@ -1093,9 +1119,33 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'FitnessCoachTracker_v4';
+      const STORAGE_KEY = 'FitnessCoachTracker_v5';
       const SYNC_META_KEY = 'FitnessCoachTracker_SyncMeta_v1';
-      const GAS_WEBAPP_URL = "YOUR_GAS_EXEC_URL";
+      const GAS_URL_KEY = 'FitnessCoachTracker_GasUrl_v1';
+      // 在此填入你的 Google Apps Script /exec 部署網址，或直接於 App 內「設定 / 備份 / 還原」輸入並儲存
+      const DEFAULT_GAS_URL = 'YOUR_GAS_EXEC_URL';
+
+      function getGasUrl() {
+        try {
+          const saved = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+          return saved || DEFAULT_GAS_URL;
+        } catch (err) {
+          return DEFAULT_GAS_URL;
+        }
+      }
+
+      function saveGasUrl(url) {
+        try {
+          const clean = String(url || '').trim();
+          if (clean) {
+            localStorage.setItem(GAS_URL_KEY, clean);
+          } else {
+            localStorage.removeItem(GAS_URL_KEY);
+          }
+        } catch (err) {}
+      }
+
+      let pendingSheetData = null;
 
       const CATEGORIES = [
         { key: 'PT', name: 'PT學生', desc: '一對一私人教練學生', color: 'card-purple', badgeColor: 'var(--purple-tx)', hasSubGroup: false },
@@ -1114,7 +1164,9 @@
             'DB Goblet Squat (高腳杯深蹲)',
             'DB RDL (啞鈴羅馬尼亞硬舉)',
             'DB Walking Lunge (啞鈴箭步蹲)',
-            'DB Bulgarian Split Squat (保加利亞分腿蹲)'
+            'DB Bulgarian Split Squat (保加利亞分腿蹲)',
+            'DB Lateral Raise (啞鈴側平舉)',
+            'DB Bicep Curl (啞鈴二頭彎舉)'
           ]
         },
         barbell: {
@@ -1295,29 +1347,19 @@
               category: 'GROUP',
               subGroupId: 'sg_grp_tue',
               name: 'Kevin',
-              height: '179',
-              weight: '78',
-              dob: '1994-11-30',
-              standingReach: '230',
+              height: '178',
+              weight: '70',
+              dob: '1995-11-30',
+              standingReach: '228',
               cmjReach: '280',
               sjReach: '272',
-              approachReach: '294',
-              jumpHistory: [
-                {
-                  id: 'jh_k_1',
-                  date: '2026-11-05',
-                  standingReach: '230',
-                  cmjReach: '280',
-                  sjReach: '272',
-                  approachReach: '294',
-                  notes: '增肌期體測紀錄'
-                }
-              ],
-              bigGoal: '上半身肌肥大與核心穩定',
-              shortGoal: '啞鈴臥推突破 30kg×2 × 8',
+              approachReach: '295',
+              jumpHistory: [],
+              bigGoal: '上肢肌肥大增肌 3kg',
+              shortGoal: '臥推重量由 50kg 提升至 60kg',
               logs: [
-                { id: 'lg_k_1', date: '2026-12-15', exercise: 'DB Bench Press (啞鈴臥推)', weight: '28kg×2', sets: '4', reps: '8', notes: '最後一組第 8 下需要輕微輔助' },
-                { id: 'lg_k_2', date: '2026-12-15', exercise: 'Lat Pulldown (高位下拉)', weight: '60kg', sets: '4', reps: '10', notes: '控制離心 2 秒' }
+                { id: 'lg_k_1', date: '2026-12-16', exercise: 'BB Bench Press (槓鈴臥推)', weight: '52.5kg', sets: '4', reps: '8', notes: '最後一組 RPE 8.5' },
+                { id: 'lg_k_2', date: '2026-12-16', exercise: 'Seated Cable Row (坐姿划船)', weight: '45kg', sets: '3', reps: '12', notes: '控制離心' }
               ]
             }
           ]
@@ -1332,31 +1374,95 @@
             saveData();
           } else {
             const parsed = JSON.parse(raw);
-            if (!parsed || !Array.isArray(parsed.students)) {
-              throw new Error('Corrupted data');
-            }
             state = {
               subGroups: Array.isArray(parsed.subGroups) ? parsed.subGroups : [],
-              students: parsed.students
+              students: Array.isArray(parsed.students) ? parsed.students : []
             };
           }
         } catch (err) {
           state = createSeedData();
           saveData();
         }
-
         try {
-          const metaRaw = localStorage.getItem(SYNC_META_KEY);
-          if (metaRaw) {
-            const m = JSON.parse(metaRaw);
+          const rawMeta = localStorage.getItem(SYNC_META_KEY);
+          if (rawMeta) {
+            const parsedMeta = JSON.parse(rawMeta);
             syncMeta = {
-              status: m.status || 'idle',
-              lastTime: m.lastTime || '',
-              label: m.label || (m.status === 'ok' ? '已同步' : '未同步')
+              status: parsedMeta.status || 'idle',
+              lastTime: parsedMeta.lastTime || '',
+              label: parsedMeta.label || ''
             };
           }
+        } catch (err) {}
+      }
+
+      async function triggerSync(showFeedback) {
+        const gasUrl = getGasUrl();
+        saveSyncMeta('syncing', syncMeta.lastTime, '同步中...');
+
+        if (!gasUrl || gasUrl === 'YOUR_GAS_EXEC_URL') {
+          setTimeout(() => {
+            saveSyncMeta('ok', nowDateTimeDMY(), '預覽模式已模擬同步');
+            if (showFeedback) showToast('預覽模式已模擬同步 ✓');
+          }, 350);
+          return;
+        }
+
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              updatedAt: new Date().toISOString(),
+              subGroups: state.subGroups,
+              students: state.students
+            })
+          });
+          saveSyncMeta('ok', nowDateTimeDMY(), '已同步');
+          if (showFeedback) showToast('已傳送至 Google Sheet 同步 ✓');
         } catch (err) {
-          syncMeta = { status: 'idle', lastTime: '', label: '未同步' };
+          saveSyncMeta('err', syncMeta.lastTime, '失敗');
+          if (showFeedback) showToast('雲端同步失敗，請檢查網絡或 /exec 網址');
+        }
+      }
+
+      async function fetchRestoreFromSheet() {
+        const gasUrl = getGasUrl();
+        if (!gasUrl || gasUrl === 'YOUR_GAS_EXEC_URL') {
+          showToast('目前為預覽模式，請先在上方填入你的 Google Apps Script /exec 網址後再從 Google Sheet 還原（或上傳至 GitHub Pages 使用）');
+          const input = document.getElementById('gasUrlInput');
+          if (input) input.value = '';
+          openModal('modalBackup');
+          return;
+        }
+
+        saveSyncMeta('syncing', syncMeta.lastTime, '讀取中...');
+        try {
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${gasUrl}${sep}t=${Date.now()}`, { method: 'GET' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          const parsed = JSON.parse(text);
+
+          if (!parsed || (!Array.isArray(parsed.students) && !Array.isArray(parsed.subGroups))) {
+            throw new Error('JSON 結構不符（缺少 students 或 subGroups）');
+          }
+
+          pendingSheetData = {
+            subGroups: Array.isArray(parsed.subGroups) ? parsed.subGroups : [],
+            students: Array.isArray(parsed.students) ? parsed.students : []
+          };
+
+          const summary = document.getElementById('confirmRestoreSummary');
+          if (summary) {
+            summary.textContent = `已從 Google Sheet 讀取到 ${pendingSheetData.subGroups.length} 個球隊／小組與 ${pendingSheetData.students.length} 位學生紀錄。確定要覆蓋目前本機資料並立即還原嗎？`;
+          }
+          saveSyncMeta('ok', syncMeta.lastTime, '已讀取');
+          openModal('modalConfirmRestore');
+        } catch (err) {
+          saveSyncMeta('err', syncMeta.lastTime, '讀取失敗');
+          showToast('從 Google Sheet 讀取失敗：' + (err && err.message ? err.message : '請檢查網址或權限'));
         }
       }
 
@@ -1406,21 +1512,6 @@
           txt.textContent = '未同步';
         }
         foot.textContent = syncMeta.lastTime ? `上次同步：${syncMeta.lastTime}` : '上次同步：未曾同步';
-      }
-
-      function triggerSync(showFeedback) {
-        saveSyncMeta('syncing', syncMeta.lastTime, '同步中...');
-        if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL === 'YOUR_GAS_EXEC_URL') {
-          setTimeout(() => {
-            saveSyncMeta('ok', nowDateTimeDMY(), '預覽模式已模擬同步');
-            if (showFeedback) showToast('預覽模式已模擬同步 ✓');
-          }, 350);
-          return;
-        }
-        setTimeout(() => {
-          saveSyncMeta('ok', nowDateTimeDMY(), '已同步');
-          if (showFeedback) showToast('已同步 ✓');
-        }, 350);
       }
 
       function uid(prefix) {
@@ -2014,7 +2105,33 @@
           showToast('已填入動作名稱');
         } else if (action === 'open-backup') {
           document.getElementById('backupJsonInput').value = '';
+          const urlInput = document.getElementById('gasUrlInput');
+          if (urlInput) {
+            const current = getGasUrl();
+            urlInput.value = current === 'YOUR_GAS_EXEC_URL' ? '' : current;
+          }
           openModal('modalBackup');
+        } else if (action === 'save-gas-url') {
+          const urlInput = document.getElementById('gasUrlInput');
+          const val = urlInput ? urlInput.value.trim() : '';
+          saveGasUrl(val);
+          showToast(val ? '已儲存 Google Apps Script 網址 ✓' : '已重設為預設網址');
+        } else if (action === 'restore-from-sheet') {
+          fetchRestoreFromSheet();
+        } else if (action === 'confirm-restore-sheet') {
+          if (!pendingSheetData) {
+            closeModal('modalConfirmRestore');
+            return;
+          }
+          state = pendingSheetData;
+          pendingSheetData = null;
+          saveData();
+          saveSyncMeta('ok', nowDateTimeDMY(), '已從 Sheet 還原');
+          closeModal('modalConfirmRestore');
+          closeModal('modalBackup');
+          nav.view = 'home';
+          render();
+          showToast('已從 Google Sheet 成功還原資料 ✓');
         } else if (action === 'close-modal') {
           closeModal(target.dataset.modal);
         } else if (action === 'reset-demo') {
