@@ -203,6 +203,31 @@
       font-weight: 600;
     }
 
+    /* 切換分頁（名單 vs 全隊課表） */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .mode-tab {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.18s, color 0.18s;
+    }
+    .mode-tab.active {
+      background: var(--blue-bg);
+      color: var(--blue-tx);
+      border: 1px solid var(--blue-bd);
+    }
+
     /* 卡片與清單 */
     .stack {
       display: flex;
@@ -285,6 +310,115 @@
       flex-shrink: 0;
     }
 
+    /* 全隊課表卡片樣式 */
+    .team-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(59, 130, 246, 0.10);
+      border: 1px solid var(--blue-bd);
+      margin-bottom: 10px;
+    }
+    .team-date-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-tx);
+      white-space: nowrap;
+    }
+    .team-date-input {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 8px;
+      outline: none;
+    }
+    .team-ex-card {
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px;
+    }
+    .team-ex-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .team-ex-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--amber-tx);
+      margin: 0;
+      line-height: 1.3;
+    }
+    .team-ex-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+    .team-roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .team-player-row {
+      display: grid;
+      grid-template-columns: minmax(82px, 1.15fr) 1fr 0.72fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .team-player-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+    .team-cell-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 6px;
+      text-align: center;
+      outline: none;
+    }
+    .team-cell-input:focus {
+      border-color: rgba(96, 165, 250, 0.75);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .team-header-cols {
+      display: grid;
+      grid-template-columns: minmax(82px, 1.15fr) 1fr 0.72fr auto;
+      gap: 6px;
+      padding: 0 8px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    .team-header-cols span:first-child { text-align: left; }
+
     /* 首頁底部同步與工具卡片 */
     .footer-card {
       margin-top: 18px;
@@ -302,12 +436,6 @@
       font-size: 12px;
       color: var(--text-muted);
       margin-bottom: 10px;
-    }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
     }
 
     /* 個人資料與體測數據卡片 */
@@ -812,12 +940,34 @@
       <div class="stack" id="subGroupList"></div>
     </section>
 
-    <!-- 第 3 層：學生名單 -->
+    <!-- 第 3 層：學生名單 / 全隊課表 -->
     <section id="viewStudents" class="hidden">
-      <div style="margin-bottom:12px;">
-        <button type="button" class="btn-primary" data-action="open-add-student">+ 新增學生</button>
+      <div id="teamModeTabs" class="mode-tabs hidden">
+        <button type="button" class="mode-tab active" id="tabStudentList" data-action="set-team-mode" data-mode="list">學生名單</button>
+        <button type="button" class="mode-tab" id="tabTeamProgram" data-action="set-team-mode" data-mode="program">全隊課表</button>
       </div>
-      <div class="stack" id="studentList"></div>
+
+      <div id="studentListWrap">
+        <div style="margin-bottom:12px;">
+          <button type="button" class="btn-primary" data-action="open-add-student">+ 新增學生</button>
+        </div>
+        <div class="stack" id="studentList"></div>
+      </div>
+
+      <div id="teamProgramWrap" class="hidden">
+        <div class="team-date-bar">
+          <div>
+            <div class="team-date-label">訓練日期</div>
+            <div id="teamDateDisplay" style="font-size:13px;font-weight:700;"></div>
+          </div>
+          <input id="teamDateInput" type="date" class="team-date-input" />
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn-primary" style="flex:1;" data-action="open-add-team-log">+ 新增全隊共用動作</button>
+          <span id="teamAutoSaved" class="saved-indicator" style="align-self:center;">已儲存 ✓</span>
+        </div>
+        <div class="stack" id="teamProgramList"></div>
+      </div>
     </section>
 
     <!-- 第 4 層：學生個人頁 -->
@@ -961,7 +1111,7 @@
     </div>
   </div>
 
-  <!-- Modal: 新增/編輯訓練動作（含 2x2 快速選擇庫） -->
+  <!-- Modal: 新增/編輯訓練動作（含 2x2 快速選擇庫，支援個人與全隊模式） -->
   <div id="modalLog" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -970,6 +1120,7 @@
       </div>
       <form id="formLog">
         <input type="hidden" id="logIdInput" />
+        <input type="hidden" id="logModeInput" value="single" />
         <div class="field">
           <label>日期 <span id="logDatePreview" style="color:var(--amber-tx);margin-left:6px;"></span></label>
           <input id="logDateInput" type="date" class="input" required />
@@ -999,7 +1150,7 @@
         </div>
         <div class="grid-3">
           <div class="field">
-            <label>重量 / 強度</label>
+            <label id="logWeightLabel">重量 / 強度</label>
             <input id="logWeightInput" class="input" placeholder="60kg" />
           </div>
           <div class="field">
@@ -1007,7 +1158,7 @@
             <input id="logSetsInput" class="input" placeholder="4" />
           </div>
           <div class="field">
-            <label>次數</label>
+            <label id="logRepsLabel">次數</label>
             <input id="logRepsInput" class="input" placeholder="8-10" />
           </div>
         </div>
@@ -1015,7 +1166,7 @@
           <label>備註</label>
           <textarea id="logNotesInput" class="textarea" rows="2" placeholder="動作提示、發力感覺、RPE..."></textarea>
         </div>
-        <button type="submit" class="btn-primary">儲存訓練動作</button>
+        <button type="submit" class="btn-primary" id="logSubmitBtn">儲存訓練動作</button>
       </form>
     </div>
   </div>
@@ -1125,7 +1276,6 @@
       const STORAGE_KEY = 'FitnessCoachTracker_v5';
       const SYNC_META_KEY = 'FitnessCoachTracker_SyncMeta_v1';
       const GAS_URL_KEY = 'FitnessCoachTracker_GasUrl_v1';
-      // 在此填入你的 Google Apps Script /exec 部署網址，或直接於 App 內「設定 / 備份 / 還原」輸入並儲存
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVVRjdKAuFV72_H2YmXD6h5L8eXuC7c3O0lhyypfJUr_8_fDc9F8oxUoq-Ng5nROh7/exec';
 
       function getGasUrl() {
@@ -1152,7 +1302,7 @@
 
       const CATEGORIES = [
         { key: 'PT', name: 'PT學生', desc: '一對一私人教練學生', color: 'card-purple', badgeColor: 'var(--purple-tx)', hasSubGroup: false },
-        { key: 'TEAM', name: '球隊學生', desc: '按球隊名稱分類管理', color: 'card-blue', badgeColor: 'var(--blue-tx)', hasSubGroup: true },
+        { key: 'TEAM', name: '球隊學生', desc: '支援全隊共用課表及個別微調', color: 'card-blue', badgeColor: 'var(--blue-tx)', hasSubGroup: true },
         { key: 'GROUP', name: '小組學生', desc: '按訓練小組名稱分類', color: 'card-green', badgeColor: 'var(--green-tx)', hasSubGroup: true }
       ];
 
@@ -1214,10 +1364,12 @@
       let state = { subGroups: [], students: [] };
       let syncMeta = { status: 'idle', lastTime: '', label: '未同步' };
       let nav = {
-        view: 'home', // home | subgroups | students | profile
+        view: 'home',
         category: null,
         subGroupId: null,
         studentId: null,
+        teamMode: 'list',
+        teamDate: todayISO(),
         expandedDates: {},
         metricsOpen: false
       };
@@ -1225,6 +1377,7 @@
       let toastTimer = null;
       let goalSaveTimer = null;
       let metricSaveTimer = null;
+      let teamSaveTimer = null;
 
       function createSeedData() {
         return {
@@ -1433,7 +1586,7 @@
       async function fetchRestoreFromSheet() {
         const gasUrl = getGasUrl();
         if (!gasUrl || gasUrl === 'YOUR_GAS_EXEC_URL') {
-          showToast('目前為預覽模式，請先在上方填入你的 Google Apps Script /exec 網址後再從 Google Sheet 還原（或上傳至 GitHub Pages 使用）');
+          showToast('目前為預覽模式，請先在上方填入你的 Google Apps Script /exec 網址後再從 Google Sheet 還原');
           const input = document.getElementById('gasUrlInput');
           if (input) input.value = '';
           openModal('modalBackup');
@@ -1625,6 +1778,12 @@
         return map;
       }
 
+      function getTeamStudents() {
+        return state.students.filter(s =>
+          s.category === nav.category && (nav.subGroupId ? s.subGroupId === nav.subGroupId : true)
+        );
+      }
+
       function render() {
         document.getElementById('viewHome').classList.add('hidden');
         document.getElementById('viewSubGroups').classList.add('hidden');
@@ -1651,7 +1810,7 @@
           const sg = nav.subGroupId ? getSubGroupById(nav.subGroupId) : null;
           titleEl.textContent = sg ? sg.name : cat.name;
           document.getElementById('viewStudents').classList.remove('hidden');
-          renderStudents();
+          renderStudentsView();
         } else if (nav.view === 'profile') {
           backBtn.classList.remove('hidden');
           const st = getStudentById(nav.studentId);
@@ -1705,11 +1864,35 @@
         }).join('');
       }
 
+      function renderStudentsView() {
+        const isTeam = nav.category === 'TEAM';
+        const tabs = document.getElementById('teamModeTabs');
+        const listWrap = document.getElementById('studentListWrap');
+        const progWrap = document.getElementById('teamProgramWrap');
+
+        tabs.classList.toggle('hidden', !isTeam);
+
+        if (isTeam) {
+          document.getElementById('tabStudentList').classList.toggle('active', nav.teamMode === 'list');
+          document.getElementById('tabTeamProgram').classList.toggle('active', nav.teamMode === 'program');
+        } else {
+          nav.teamMode = 'list';
+        }
+
+        if (isTeam && nav.teamMode === 'program') {
+          listWrap.classList.add('hidden');
+          progWrap.classList.remove('hidden');
+          renderTeamProgram();
+        } else {
+          progWrap.classList.add('hidden');
+          listWrap.classList.remove('hidden');
+          renderStudents();
+        }
+      }
+
       function renderStudents() {
         const list = document.getElementById('studentList');
-        const students = state.students.filter(s =>
-          s.category === nav.category && (nav.subGroupId ? s.subGroupId === nav.subGroupId : true)
-        );
+        const students = getTeamStudents();
         if (students.length === 0) {
           list.innerHTML = '<div class="empty-box">暫未有學生，請撳上面「+ 新增學生」</div>';
           return;
@@ -1725,6 +1908,102 @@
               <div class="item-actions">
                 <button type="button" class="btn-secondary btn-sm" data-action="edit-student" data-id="${s.id}">編輯</button>
                 <button type="button" class="btn-secondary btn-sm btn-danger" data-action="delete-student" data-id="${s.id}">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTeamProgram() {
+        const students = getTeamStudents();
+        const dateInput = document.getElementById('teamDateInput');
+        const dateDisplay = document.getElementById('teamDateDisplay');
+        const container = document.getElementById('teamProgramList');
+
+        if (!nav.teamDate) nav.teamDate = todayISO();
+        dateInput.value = nav.teamDate;
+        dateDisplay.textContent = formatDateDMY(nav.teamDate);
+
+        if (students.length === 0) {
+          container.innerHTML = '<div class="empty-box">呢隊暫時未有學生，請先切換到「學生名單」新增學生。</div>';
+          return;
+        }
+
+        const exerciseOrder = [];
+        const exerciseMetaMap = {};
+        students.forEach(st => {
+          (st.logs || []).forEach(l => {
+            if (l.date === nav.teamDate && l.exercise) {
+              if (!exerciseMetaMap[l.exercise]) {
+                exerciseOrder.push(l.exercise);
+                exerciseMetaMap[l.exercise] = { sets: l.sets || '', notes: l.notes || '' };
+              }
+            }
+          });
+        });
+
+        if (exerciseOrder.length === 0) {
+          container.innerHTML = `
+            <div class="empty-box">
+              ${formatDateDMY(nav.teamDate)} 暫未有全隊動作紀錄。<br/>
+              撳上面「+ 新增全隊共用動作」，就會一次過套用到全隊 ${students.length} 位學生！
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = exerciseOrder.map(exName => {
+          const meta = exerciseMetaMap[exName];
+          const encodedEx = escapeHtml(exName);
+          const rowsHtml = students.map(st => {
+            const log = (st.logs || []).find(l => l.date === nav.teamDate && l.exercise === exName);
+            const weightVal = log ? (log.weight || '') : '';
+            const repsVal = log ? (log.reps || '') : '';
+            return `
+              <div class="team-player-row">
+                <button type="button" class="team-player-name" data-action="open-student" data-id="${st.id}" title="撳入去睇個人紀錄">${escapeHtml(st.name)}</button>
+                <input
+                  type="text"
+                  class="team-cell-input"
+                  placeholder="重量"
+                  value="${escapeHtml(weightVal)}"
+                  data-team-input="weight"
+                  data-student-id="${st.id}"
+                  data-exercise="${encodedEx}"
+                />
+                <input
+                  type="text"
+                  class="team-cell-input"
+                  placeholder="次數"
+                  value="${escapeHtml(repsVal)}"
+                  data-team-input="reps"
+                  data-student-id="${st.id}"
+                  data-exercise="${encodedEx}"
+                />
+                <button type="button" class="btn-secondary btn-sm" style="padding:4px 6px;font-size:10px;" data-action="open-student" data-id="${st.id}">個人</button>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="team-ex-card">
+              <div class="team-ex-head">
+                <div>
+                  <p class="team-ex-title">${encodedEx}</p>
+                  <p class="team-ex-meta">
+                    ${meta.sets ? escapeHtml(meta.sets) + ' 組' : ''}${meta.sets && meta.notes ? ' · ' : ''}${meta.notes ? escapeHtml(meta.notes) : ''}
+                  </p>
+                </div>
+                <button type="button" class="btn-secondary btn-sm btn-danger" data-action="delete-team-exercise" data-exercise="${encodedEx}">刪動作</button>
+              </div>
+              <div class="team-header-cols">
+                <span>學生</span>
+                <span>重量 / 強度</span>
+                <span>下數</span>
+                <span></span>
+              </div>
+              <div class="team-roster-list">
+                ${rowsHtml}
               </div>
             </div>
           `;
@@ -1964,12 +2243,17 @@
         } else if (action === 'open-category') {
           nav.category = target.dataset.category;
           nav.subGroupId = null;
+          nav.teamMode = 'list';
           nav.view = getCategoryMeta(nav.category).hasSubGroup ? 'subgroups' : 'students';
           render();
         } else if (action === 'open-subgroup') {
           nav.subGroupId = target.dataset.id;
+          nav.teamMode = nav.category === 'TEAM' ? 'program' : 'list';
           nav.view = 'students';
           render();
+        } else if (action === 'set-team-mode') {
+          nav.teamMode = target.dataset.mode === 'program' ? 'program' : 'list';
+          renderStudentsView();
         } else if (action === 'open-student') {
           nav.studentId = target.dataset.id;
           nav.expandedDates = {};
@@ -2053,9 +2337,10 @@
           saveData();
           render();
           showToast('已刪除學生');
-        } else if (action === 'open-add-log' || action === 'add-log-date') {
-          const d = target.dataset.date || todayISO();
-          document.getElementById('modalLogTitle').textContent = '新增訓練動作';
+        } else if (action === 'open-add-team-log') {
+          const d = nav.teamDate || todayISO();
+          document.getElementById('modalLogTitle').textContent = '新增全隊共用動作';
+          document.getElementById('logModeInput').value = 'team';
           document.getElementById('logIdInput').value = '';
           document.getElementById('logDateInput').value = d;
           document.getElementById('logDatePreview').textContent = formatDateDMY(d);
@@ -2064,6 +2349,38 @@
           document.getElementById('logSetsInput').value = '';
           document.getElementById('logRepsInput').value = '';
           document.getElementById('logNotesInput').value = '';
+          document.getElementById('logWeightLabel').textContent = '預設重量 / 強度';
+          document.getElementById('logRepsLabel').textContent = '預設次數';
+          document.getElementById('logSubmitBtn').textContent = '套用至全隊學生';
+          selectedEquip = null;
+          renderQuickStep2();
+          openModal('modalLog');
+        } else if (action === 'delete-team-exercise') {
+          const exName = target.dataset.exercise;
+          const students = getTeamStudents();
+          students.forEach(st => {
+            if (!Array.isArray(st.logs)) return;
+            st.logs = st.logs.filter(l => !(l.date === nav.teamDate && l.exercise === exName));
+          });
+          saveData();
+          triggerSync(false);
+          renderTeamProgram();
+          showToast('已從全隊移除此動作');
+        } else if (action === 'open-add-log' || action === 'add-log-date') {
+          const d = target.dataset.date || todayISO();
+          document.getElementById('modalLogTitle').textContent = '新增訓練動作';
+          document.getElementById('logModeInput').value = 'single';
+          document.getElementById('logIdInput').value = '';
+          document.getElementById('logDateInput').value = d;
+          document.getElementById('logDatePreview').textContent = formatDateDMY(d);
+          document.getElementById('logExerciseInput').value = '';
+          document.getElementById('logWeightInput').value = '';
+          document.getElementById('logSetsInput').value = '';
+          document.getElementById('logRepsInput').value = '';
+          document.getElementById('logNotesInput').value = '';
+          document.getElementById('logWeightLabel').textContent = '重量 / 強度';
+          document.getElementById('logRepsLabel').textContent = '次數';
+          document.getElementById('logSubmitBtn').textContent = '儲存訓練動作';
           selectedEquip = null;
           renderQuickStep2();
           openModal('modalLog');
@@ -2073,6 +2390,7 @@
           const log = (st.logs || []).find(l => l.id === target.dataset.id);
           if (!log) return;
           document.getElementById('modalLogTitle').textContent = '編輯訓練動作';
+          document.getElementById('logModeInput').value = 'single';
           document.getElementById('logIdInput').value = log.id;
           document.getElementById('logDateInput').value = log.date;
           document.getElementById('logDatePreview').textContent = formatDateDMY(log.date);
@@ -2081,6 +2399,9 @@
           document.getElementById('logSetsInput').value = log.sets || '';
           document.getElementById('logRepsInput').value = log.reps || '';
           document.getElementById('logNotesInput').value = log.notes || '';
+          document.getElementById('logWeightLabel').textContent = '重量 / 強度';
+          document.getElementById('logRepsLabel').textContent = '次數';
+          document.getElementById('logSubmitBtn').textContent = '儲存訓練動作';
           selectedEquip = null;
           renderQuickStep2();
           openModal('modalLog');
@@ -2144,13 +2465,6 @@
           showToast('已從 Google Sheet 成功還原資料 ✓');
         } else if (action === 'close-modal') {
           closeModal(target.dataset.modal);
-        } else if (action === 'reset-demo') {
-          state = createSeedData();
-          saveData();
-          closeModal('modalBackup');
-          nav.view = 'home';
-          render();
-          showToast('已重設示範資料 ✓');
         } else if (action === 'export-json') {
           const json = JSON.stringify(state, null, 2);
           document.getElementById('backupJsonInput').value = json;
@@ -2178,9 +2492,43 @@
           } catch (err) {
             showToast('JSON 格式錯誤，無法還原');
           }
-        } else if (action === 'manual-sync') {
-          triggerSync(true);
         }
+      });
+
+      // 全隊課表即時輸入儲存（重量 / 次數）
+      document.addEventListener('input', (e) => {
+        const input = e.target;
+        if (!input || !input.dataset || !input.dataset.teamInput) return;
+
+        const field = input.dataset.teamInput;
+        const studentId = input.dataset.studentId;
+        const exName = input.dataset.exercise;
+        const st = getStudentById(studentId);
+        if (!st) return;
+        if (!Array.isArray(st.logs)) st.logs = [];
+
+        let log = st.logs.find(l => l.date === nav.teamDate && l.exercise === exName);
+        if (!log) {
+          log = { id: uid('lg'), date: nav.teamDate, exercise: exName, weight: '', sets: '', reps: '', notes: '' };
+          st.logs.push(log);
+        }
+        log[field] = input.value;
+
+        clearTimeout(teamSaveTimer);
+        teamSaveTimer = setTimeout(() => {
+          saveData();
+          const ind = document.getElementById('teamAutoSaved');
+          if (ind) {
+            ind.classList.add('show');
+            setTimeout(() => ind.classList.remove('show'), 1400);
+          }
+        }, 250);
+      });
+
+      // 切換全隊課表日期
+      document.getElementById('teamDateInput').addEventListener('change', (e) => {
+        nav.teamDate = e.target.value || todayISO();
+        renderTeamProgram();
       });
 
       // 表單提交
@@ -2284,10 +2632,7 @@
 
       document.getElementById('formLog').addEventListener('submit', (e) => {
         e.preventDefault();
-        const st = getStudentById(nav.studentId);
-        if (!st) return;
-        if (!Array.isArray(st.logs)) st.logs = [];
-
+        const mode = document.getElementById('logModeInput').value;
         const id = document.getElementById('logIdInput').value;
         const date = document.getElementById('logDateInput').value || todayISO();
         const exercise = document.getElementById('logExerciseInput').value.trim();
@@ -2296,6 +2641,28 @@
         const reps = document.getElementById('logRepsInput').value.trim();
         const notes = document.getElementById('logNotesInput').value.trim();
         if (!exercise) return;
+
+        if (mode === 'team') {
+          const students = getTeamStudents();
+          students.forEach(st => {
+            if (!Array.isArray(st.logs)) st.logs = [];
+            const exists = st.logs.find(l => l.date === date && l.exercise === exercise);
+            if (!exists) {
+              st.logs.push({ id: uid('lg'), date, exercise, weight, sets, reps, notes });
+            }
+          });
+          nav.teamDate = date;
+          saveData();
+          triggerSync(false);
+          closeModal('modalLog');
+          renderTeamProgram();
+          showToast(`已套用至全隊 ${students.length} 位學生 ✓`);
+          return;
+        }
+
+        const st = getStudentById(nav.studentId);
+        if (!st) return;
+        if (!Array.isArray(st.logs)) st.logs = [];
 
         if (id) {
           const existing = st.logs.find(l => l.id === id);
@@ -2358,7 +2725,7 @@
         });
       });
 
-      // 初始化啟動（保證渲染畫面）
+      // 初始化啟動
       document.addEventListener('DOMContentLoaded', () => {
         try {
           loadState();
