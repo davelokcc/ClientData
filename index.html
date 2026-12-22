@@ -528,7 +528,7 @@
       color: var(--amber-tx);
     }
 
-    /* 摸高數據專屬操作按鈕與歷史列表 */
+    /* 摸高數據 & 身高體重專屬操作按鈕與歷史列表 */
     .jump-actions-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -563,6 +563,34 @@
       border: 1px solid rgba(34, 211, 238, 0.34);
     }
     .btn-jump-history:active { transform: scale(0.97); background: rgba(6, 182, 212, 0.22); }
+    .btn-body-update {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #059669, #0891b2);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .btn-body-update:active { transform: scale(0.97); opacity: 0.92; }
+    .btn-body-history {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green-tx);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(52, 211, 153, 0.34);
+    }
+    .btn-body-history:active { transform: scale(0.97); background: rgba(16, 185, 129, 0.22); }
     .jump-history-card {
       padding: 10px 11px;
       border-radius: 12px;
@@ -1003,6 +1031,11 @@
             </div>
           </div>
 
+          <div class="jump-actions-grid" style="margin-top:0;margin-bottom:9px;">
+            <button type="button" class="btn-body-update" data-action="open-body-update">＋ 更新身高 / 體重</button>
+            <button type="button" class="btn-body-history" data-action="open-body-history" id="btnBodyHistory">歷史體重身高 (0)</button>
+          </div>
+
           <div class="metrics-grid-2">
             <div class="metric-field">
               <div class="metric-label"><span>站立摸高 (cm)</span></div>
@@ -1217,6 +1250,48 @@
     </div>
   </div>
 
+  <!-- Modal: 更新身高 / 體重 -->
+  <div id="modalBodyUpdate" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">更新身高 / 體重</h3>
+        <button type="button" class="btn-icon" data-action="close-modal" data-modal="modalBodyUpdate">✕</button>
+      </div>
+      <form id="formBodyUpdate">
+        <div class="field">
+          <label>量度日期 <span id="bodyDatePreview" style="color:var(--amber-tx);margin-left:6px;"></span></label>
+          <input id="bodyDateInput" type="date" class="input" required />
+        </div>
+        <div class="metrics-grid-2" style="margin-bottom:11px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>身高 (cm)</label>
+            <input id="bodyHeightInput" type="number" step="0.1" class="input" placeholder="176" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>體重 (kg)</label>
+            <input id="bodyWeightInput" type="number" step="0.1" class="input" placeholder="72.5" />
+          </div>
+        </div>
+        <div class="field">
+          <label>備註（選填）</label>
+          <textarea id="bodyNotesInput" class="textarea" rows="2" placeholder="例如：朝早空腹量度、賽季增肌期..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="background:linear-gradient(135deg,#059669,#0891b2);">儲存並加入歷史紀錄</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: 歷史身高 / 體重 -->
+  <div id="modalBodyHistory" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalBodyHistoryTitle">歷史身高 / 體重</h3>
+        <button type="button" class="btn-icon" data-action="close-modal" data-modal="modalBodyHistory">✕</button>
+      </div>
+      <div class="stack" id="bodyHistoryList" style="gap:8px;"></div>
+    </div>
+  </div>
+
   <!-- Modal: 更新摸高數據 -->
   <div id="modalJumpUpdate" class="modal-backdrop hidden">
     <div class="modal-sheet">
@@ -1310,65 +1385,108 @@
         dumbbell: {
           label: 'Dumbbell',
           items: [
-            'DB Bench Press',
-            'DB Incline Press',
-            'DB Shoulder Press',
-            'DB Row',
-            'DB Goblet Squat',
-            'DB RDL',
-            'DB Walking Lunge',
-            'DB Bulgarian Split Squat',
-            'DB Lateral Raise',
-            'DB Bicep Curl'
+            'Goblet Squat',
+            'Dumbbell RDL',
+            'Bulgarian Split Squat',
+            'Walking Lunge',
+            'Reverse Lunge',
+            'Single-Leg Hip Thrust',
+            'Flat Dumbbell Press',
+            'Incline Dumbbell Press',
+            'Dumbbell Shoulder Press',
+            'Arnold Press',
+            'One-Arm Dumbbell Row',
+            'Chest-Supported Row',
+            'Lateral Raise',
+            'Dumbbell Snatch',
+            'Dumbbell Thruster',
+            "Farmer's Carry",
+            'Suitcase Carry'
           ]
         },
         barbell: {
           label: 'Barbell',
           items: [
-            'BB Back Squat',
-            'BB Front Squat',
-            'BB Deadlift',
-            'BB RDL',
-            'BB Bench Press',
-            'BB Overhead Press',
-            'BB Bent-over Row',
-            'BB Hip Thrust'
+            'Hang Clean',
+            'Power Clean',
+            'Clean & Jerk',
+            'Power Snatch',
+            'Hang Snatch',
+            'Clean Pull',
+            'Snatch Pull',
+            'Push Press',
+            'Split Jerk',
+            'Back Squat',
+            'Front Squat',
+            'Romanian Deadlift (RDL)',
+            'Conventional Deadlift',
+            'Trap Bar Deadlift',
+            'Barbell Hip Thrust',
+            'Barbell Reverse Lunge',
+            'Barbell Split Squat',
+            'Bench Press',
+            'Incline Bench Press',
+            'Overhead Press',
+            'Bent-Over Barbell Row',
+            'Pendlay Row'
           ]
         },
         plyo: {
           label: 'Plyometrics',
           items: [
-            'CMJ Countermovement Jump',
+            'Countermovement Jump (CMJ)',
+            'Squat Jump (SJ)',
             'Box Jump',
-            'Depth Jump',
             'Broad Jump',
+            'Depth Jump',
+            'Drop Jump',
+            'Approach Jump',
             'Single-Leg Hop',
+            'Single-Leg Bounds',
+            'Lateral Skater Bounds',
+            'Tuck Jump',
             'Pogo Jumps',
-            'Med Ball Slam'
+            'Plyo Push-Up',
+            'Clap Push-Up',
+            'Medicine Ball Chest Pass',
+            'Overhead Slam'
           ]
         },
         other: {
           label: 'Other',
           items: [
-            'Cable Face Pull',
-            'Lat Pulldown',
-            'Seated Cable Row',
-            'Leg Press',
             'Pull-Up',
+            'Chin-Up',
             'Push-Up',
-            'Plank'
+            'Dip',
+            'Plank',
+            'Side Plank',
+            'Dead Bug',
+            'Bird Dog'
           ]
+        }
+      };
+
+      const PINNED_EXERCISES = {
+        TEAM: {
+          barbell: ['Hang Clean', 'Power Clean'],
+          plyo: ['Approach Jump', 'Depth Jump'],
+          dumbbell: ['Bulgarian Split Squat']
+        },
+        PT: {
+          dumbbell: ['Goblet Squat', 'Dumbbell RDL', 'One-Arm Dumbbell Row', 'Single-Leg Hip Thrust'],
+          barbell: ['Romanian Deadlift (RDL)', 'Barbell Hip Thrust']
         }
       };
 
       let state = { subGroups: [], students: [] };
       let syncMeta = { status: 'idle', lastTime: '', label: '未同步' };
       let nav = {
-        view: 'home',
+        view: 'home', // home | subgroups | students | profile
         category: null,
         subGroupId: null,
         studentId: null,
-        teamMode: 'list',
+        teamMode: 'list', // list | program
         teamDate: todayISO(),
         expandedDates: {},
         metricsOpen: false
@@ -1378,6 +1496,43 @@
       let goalSaveTimer = null;
       let metricSaveTimer = null;
       let teamSaveTimer = null;
+
+      function getSortedQuickItems(equipKey) {
+        const meta = QUICK_EXERCISES[equipKey];
+        if (!meta) return { pinned: [], rest: [] };
+        const pinnedList = (PINNED_EXERCISES[nav.category] && PINNED_EXERCISES[nav.category][equipKey]) || [];
+        const pinned = meta.items.filter(name => pinnedList.includes(name));
+        const rest = meta.items.filter(name => !pinnedList.includes(name));
+        return { pinned, rest };
+      }
+
+      const COACH_ID = 'st_coach_self';
+
+      function ensureCoachProfile() {
+        let coach = state.students.find(s => s.id === COACH_ID || s.category === 'COACH');
+        if (!coach) {
+          coach = {
+            id: COACH_ID,
+            category: 'COACH',
+            subGroupId: null,
+            name: '我自己的訓練 (Coach)',
+            height: '',
+            weight: '',
+            dob: '',
+            standingReach: '',
+            cmjReach: '',
+            sjReach: '',
+            approachReach: '',
+            bodyHistory: [],
+            jumpHistory: [],
+            bigGoal: '',
+            shortGoal: '',
+            logs: []
+          };
+          state.students.unshift(coach);
+        }
+        return coach;
+      }
 
       function createSeedData() {
         return {
@@ -1398,6 +1553,10 @@
               cmjReach: '286',
               sjReach: '278',
               approachReach: '302',
+              bodyHistory: [
+                { id: 'bh_j_1', date: '2026-10-15', height: '176', weight: '74.2', notes: '初期體測' },
+                { id: 'bh_j_2', date: '2026-12-01', height: '176', weight: '72.5', notes: '減脂進度良好' }
+              ],
               jumpHistory: [
                 {
                   id: 'jh_j_1',
@@ -1439,6 +1598,9 @@
               cmjReach: '254',
               sjReach: '248',
               approachReach: '266',
+              bodyHistory: [
+                { id: 'bh_c_1', date: '2026-11-10', height: '164', weight: '54', notes: '朝早空腹量度' }
+              ],
               jumpHistory: [
                 {
                   id: 'jh_c_1',
@@ -1469,6 +1631,10 @@
               cmjReach: '312',
               sjReach: '302',
               approachReach: '332',
+              bodyHistory: [
+                { id: 'bh_h_1', date: '2026-09-20', height: '184.5', weight: '74.8', notes: '季前體測' },
+                { id: 'bh_h_2', date: '2026-12-08', height: '185', weight: '76', notes: '肌肉量增加' }
+              ],
               jumpHistory: [
                 {
                   id: 'jh_h_1',
@@ -1510,6 +1676,7 @@
               cmjReach: '280',
               sjReach: '272',
               approachReach: '295',
+              bodyHistory: [],
               jumpHistory: [],
               bigGoal: '上肢肌肥大增肌 3kg',
               shortGoal: '臥推重量由 50kg 提升至 60kg',
@@ -1539,6 +1706,8 @@
           state = createSeedData();
           saveData();
         }
+        ensureCoachProfile();
+        saveData();
         try {
           const rawMeta = localStorage.getItem(SYNC_META_KEY);
           if (rawMeta) {
@@ -1699,6 +1868,14 @@
         return age >= 0 ? age : '';
       }
 
+      function calcBMI(heightStr, weightStr) {
+        const h = parseFloat(heightStr);
+        const w = parseFloat(weightStr);
+        if (isNaN(h) || isNaN(w) || h <= 0) return '';
+        const hm = h / 100;
+        return (w / (hm * hm)).toFixed(1);
+      }
+
       function calcJumpDiff(reachStr, standingStr) {
         const reach = parseFloat(reachStr);
         const standing = parseFloat(standingStr);
@@ -1823,7 +2000,19 @@
 
       function renderHome() {
         const list = document.getElementById('categoryList');
-        list.innerHTML = CATEGORIES.map(cat => {
+        const coach = ensureCoachProfile();
+        const coachLatest = getLatestDate(coach);
+        const coachLogsCount = Array.isArray(coach.logs) ? coach.logs.length : 0;
+        const coachCardHtml = `
+          <button type="button" class="card cat-card card-amber" data-action="open-coach">
+            <div>
+              <p class="cat-title">我自己的訓練 (Coach)</p>
+              <p class="cat-sub">${coachLatest ? '最後訓練：' + formatDateDMY(coachLatest) : '個人訓練紀錄、目標與體測數據'}</p>
+            </div>
+            <span class="cat-badge" style="color:var(--amber-tx);">${coachLogsCount} 條紀錄</span>
+          </button>
+        `;
+        const catsHtml = CATEGORIES.map(cat => {
           const stCount = state.students.filter(s => s.category === cat.key).length;
           const sgCount = state.subGroups.filter(g => g.category === cat.key).length;
           const badgeText = cat.hasSubGroup ? `${sgCount} 組 · ${stCount} 人` : `${stCount} 人`;
@@ -1837,6 +2026,7 @@
             </button>
           `;
         }).join('');
+        list.innerHTML = catsHtml + coachCardHtml;
       }
 
       function renderSubGroups() {
@@ -2044,11 +2234,61 @@
         if (st.approachReach) parts.push(`助跑 ${st.approachReach}cm`);
         document.getElementById('metricsSummary').textContent = parts.join(' · ') || '點擊展開';
 
+        const bodyBtn = document.getElementById('btnBodyHistory');
+        if (bodyBtn) {
+          const bCount = Array.isArray(st.bodyHistory) ? st.bodyHistory.length : 0;
+          bodyBtn.textContent = `歷史體重身高 (${bCount})`;
+        }
+
         const historyBtn = document.getElementById('btnJumpHistory');
         if (historyBtn) {
           const count = Array.isArray(st.jumpHistory) ? st.jumpHistory.length : 0;
           historyBtn.textContent = `歷史摸高 (${count})`;
         }
+      }
+
+      let pendingDeleteBodyId = null;
+      function renderBodyHistoryModal() {
+        const st = getStudentById(nav.studentId);
+        const listEl = document.getElementById('bodyHistoryList');
+        const titleEl = document.getElementById('modalBodyHistoryTitle');
+        if (!st || !listEl) return;
+
+        const history = Array.isArray(st.bodyHistory) ? st.bodyHistory : [];
+        titleEl.textContent = `${st.name} · 歷史身高 / 體重 (${history.length})`;
+
+        if (history.length === 0) {
+          listEl.innerHTML = '<div class="empty-box">暫未有歷史身高／體重紀錄，請先使用「＋ 更新身高 / 體重」。</div>';
+          return;
+        }
+
+        const sorted = history.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        listEl.innerHTML = sorted.map(rec => {
+          const bmi = calcBMI(rec.height, rec.weight);
+          const isConfirming = pendingDeleteBodyId === rec.id;
+          return `
+            <div class="jump-history-card">
+              <div class="jump-history-head">
+                <span class="jump-history-date">${formatDateDMY(rec.date)}</span>
+                <button type="button" class="btn-secondary btn-sm btn-danger" data-action="delete-body-history" data-id="${rec.id}">
+                  ${isConfirming ? '確認刪除？' : '刪除'}
+                </button>
+              </div>
+              <div class="jump-history-grid">
+                <div class="jump-history-item">
+                  <div class="jump-history-label">身高</div>
+                  <div class="jump-history-val">${rec.height ? escapeHtml(rec.height) + ' cm' : '—'}</div>
+                </div>
+                <div class="jump-history-item">
+                  <div class="jump-history-label">體重</div>
+                  <div class="jump-history-val">${rec.weight ? escapeHtml(rec.weight) + ' kg' : '—'}</div>
+                  ${bmi ? `<div class="jump-history-diff" style="color:var(--green-tx);">BMI ${bmi}</div>` : ''}
+                </div>
+              </div>
+              ${rec.notes ? `<p class="log-notes" style="margin-top:6px;">備註：${escapeHtml(rec.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
       }
 
       let pendingDeleteJumpId = null;
@@ -2196,10 +2436,18 @@
           return;
         }
         const meta = QUICK_EXERCISES[selectedEquip];
-        label.textContent = `步驟 2：${meta.label}`;
-        chips.innerHTML = meta.items.map(name => `
+        const { pinned, rest } = getSortedQuickItems(selectedEquip);
+        const catTag = nav.category === 'TEAM' ? '（球隊置頂）' : (nav.category === 'PT' ? '（PT置頂）' : '');
+        label.textContent = `步驟 2：${meta.label}${pinned.length ? ' ' + catTag : ''}`;
+
+        const pinnedHtml = pinned.map(name => `
+          <button type="button" class="ex-chip" style="border-color:rgba(251,191,36,0.5);background:rgba(245,158,11,0.16);color:#fcd34d;" data-action="pick-exercise" data-name="${escapeHtml(name)}">★ ${escapeHtml(name)}</button>
+        `).join('');
+        const restHtml = rest.map(name => `
           <button type="button" class="ex-chip" data-action="pick-exercise" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>
         `).join('');
+
+        chips.innerHTML = pinnedHtml + restHtml;
         step2.classList.remove('hidden');
       }
 
@@ -2224,8 +2472,15 @@
 
         if (action === 'go-back') {
           if (nav.view === 'profile') {
-            nav.view = 'students';
-            nav.studentId = null;
+            const st = getStudentById(nav.studentId);
+            if (st && (st.id === COACH_ID || st.category === 'COACH')) {
+              nav.view = 'home';
+              nav.category = null;
+              nav.studentId = null;
+            } else {
+              nav.view = 'students';
+              nav.studentId = null;
+            }
           } else if (nav.view === 'students') {
             const cat = getCategoryMeta(nav.category);
             if (cat.hasSubGroup) {
@@ -2239,6 +2494,16 @@
             nav.view = 'home';
             nav.category = null;
           }
+          render();
+        } else if (action === 'open-coach') {
+          const coach = ensureCoachProfile();
+          saveData();
+          nav.category = 'COACH';
+          nav.subGroupId = null;
+          nav.studentId = coach.id;
+          nav.expandedDates = {};
+          nav.metricsOpen = false;
+          nav.view = 'profile';
           render();
         } else if (action === 'open-category') {
           nav.category = target.dataset.category;
@@ -2264,6 +2529,36 @@
           nav.metricsOpen = !nav.metricsOpen;
           document.getElementById('metricsBody').classList.toggle('hidden', !nav.metricsOpen);
           document.getElementById('metricsArrow').textContent = nav.metricsOpen ? '▲' : '▼';
+        } else if (action === 'open-body-update') {
+          const st = getStudentById(nav.studentId);
+          if (!st) return;
+          const today = todayISO();
+          document.getElementById('bodyDateInput').value = today;
+          document.getElementById('bodyDatePreview').textContent = formatDateDMY(today);
+          document.getElementById('bodyHeightInput').value = st.height || '';
+          document.getElementById('bodyWeightInput').value = st.weight || '';
+          document.getElementById('bodyNotesInput').value = '';
+          openModal('modalBodyUpdate');
+        } else if (action === 'open-body-history') {
+          pendingDeleteBodyId = null;
+          renderBodyHistoryModal();
+          openModal('modalBodyHistory');
+        } else if (action === 'delete-body-history') {
+          const st = getStudentById(nav.studentId);
+          if (!st || !Array.isArray(st.bodyHistory)) return;
+          const id = target.dataset.id;
+          if (pendingDeleteBodyId !== id) {
+            pendingDeleteBodyId = id;
+            renderBodyHistoryModal();
+            showToast('再撳一次確認刪除');
+            return;
+          }
+          st.bodyHistory = st.bodyHistory.filter(rec => rec.id !== id);
+          pendingDeleteBodyId = null;
+          saveData();
+          updateMetricsComputedUI(st);
+          renderBodyHistoryModal();
+          showToast('已刪除身高／體重歷史紀錄');
         } else if (action === 'open-jump-update') {
           const st = getStudentById(nav.studentId);
           if (!st) return;
@@ -2576,6 +2871,7 @@
             cmjReach: '',
             sjReach: '',
             approachReach: '',
+            bodyHistory: [],
             jumpHistory: [],
             bigGoal: bigGoal,
             shortGoal: shortGoal,
@@ -2586,6 +2882,38 @@
         closeModal('modalStudent');
         render();
         showToast('已儲存學生');
+      });
+
+      document.getElementById('bodyDateInput').addEventListener('input', (e) => {
+        document.getElementById('bodyDatePreview').textContent = formatDateDMY(e.target.value);
+      });
+
+      document.getElementById('formBodyUpdate').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const st = getStudentById(nav.studentId);
+        if (!st) return;
+        if (!Array.isArray(st.bodyHistory)) st.bodyHistory = [];
+
+        const date = document.getElementById('bodyDateInput').value || todayISO();
+        const height = document.getElementById('bodyHeightInput').value.trim();
+        const weight = document.getElementById('bodyWeightInput').value.trim();
+        const notes = document.getElementById('bodyNotesInput').value.trim();
+
+        st.height = height;
+        st.weight = weight;
+
+        st.bodyHistory.push({
+          id: uid('bh'),
+          date,
+          height,
+          weight,
+          notes
+        });
+
+        saveData();
+        closeModal('modalBodyUpdate');
+        renderProfile();
+        showToast('已更新並記錄身高／體重歷史 ✓');
       });
 
       document.getElementById('jumpDateInput').addEventListener('input', (e) => {
